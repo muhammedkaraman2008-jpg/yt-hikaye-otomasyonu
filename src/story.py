@@ -2,36 +2,68 @@
 import json
 import os
 
-from . import gemini
+from . import cartoon, gemini
 
 STATE = "state/series.json"
+
+
+def _enum(values, desc=""):
+    d = {"type": "STRING", "enum": list(values)}
+    if desc:
+        d["description"] = desc
+    return d
+
 
 BIBLE_SCHEMA = {
     "type": "OBJECT",
     "properties": {
-        "series_title": {"type": "STRING"},
+        "series_title": {"type": "STRING", "description": "Kısa, akılda kalıcı seri adı (1-3 kelime)"},
         "logline": {"type": "STRING"},
         "characters": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
             "name": {"type": "STRING"},
             "role": {"type": "STRING"},
-            "look_en": {"type": "STRING", "description": "Very specific visual description in English for an illustrator: age, hair, face, clothing with colors. Must stay identical in every image."}},
-            "required": ["name", "role", "look_en"]}},
+            "skin": _enum(cartoon.SKINS),
+            "hair_style": _enum(cartoon.HAIR_STYLES),
+            "hair_color": _enum(cartoon.HAIR_COLORS),
+            "top_color": _enum(cartoon.TOP_COLORS, "Her karakterde FARKLI olsun"),
+            "accessory": _enum(cartoon.ACCESSORIES)},
+            "required": ["name", "role", "skin", "hair_style", "hair_color", "top_color", "accessory"]}},
         "arc": {"type": "ARRAY", "items": {"type": "STRING"},
-                "description": "One sentence per part describing what happens, in order."},
+                "description": "Her part için bir cümle: o partta ne oluyor ve hangi merak sorusuyla bitiyor."},
     },
     "required": ["series_title", "logline", "characters", "arc"],
+}
+
+SCENE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "narration": {"type": "STRING"},
+        "caption": {"type": "STRING"},
+        "shot": _enum(["wide", "closeup", "object"],
+                      "wide: mekân + 1-2 karakter; closeup: tek karakter yakın plan (duygu anı); object: nesne tam ekran"),
+        "setting": _enum(cartoon.SETTINGS),
+        "night": {"type": "BOOLEAN"},
+        "characters": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+            "name": {"type": "STRING"},
+            "emotion": _enum(cartoon.EMOTIONS),
+            "pose": _enum(cartoon.POSES)},
+            "required": ["name", "emotion", "pose"]}},
+        "object": {"type": "OBJECT", "properties": {
+            "type": _enum(cartoon.OBJECTS),
+            "text": {"type": "STRING", "description": "telefon mesajı / not yazısı / kat numarası / foto altı"},
+            "sender": {"type": "STRING", "description": "telefon mesajını gönderen"},
+            "time": {"type": "STRING", "description": "saat (ör. 03:17)"}},
+            "required": ["type"]},
+        "effect": _enum(cartoon.EFFECTS, "şok anlarında shake veya flash_red"),
+    },
+    "required": ["narration", "caption", "shot", "setting", "night", "characters", "object", "effect"],
 }
 
 PART_SCHEMA = {
     "type": "OBJECT",
     "properties": {
         "hook_caption": {"type": "STRING"},
-        "scenes": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
-            "narration": {"type": "STRING"},
-            "caption": {"type": "STRING"},
-            "characters": {"type": "ARRAY", "items": {"type": "STRING"}},
-            "image_prompt_en": {"type": "STRING"}},
-            "required": ["narration", "caption", "characters", "image_prompt_en"]}},
+        "scenes": {"type": "ARRAY", "items": SCENE_SCHEMA},
         "summary": {"type": "STRING"},
         "yt_title": {"type": "STRING"},
         "yt_description": {"type": "STRING"},
@@ -57,12 +89,16 @@ def save_state(state):
 def new_series(cfg):
     s = cfg["series"]
     prompt = f"""Sen viral YouTube Shorts hikâye serileri yazan bir senaristsin.
-{s['language']} dilinde, {s['total_parts']} parttan oluşan, her partı ~{s['part_seconds']} saniyelik
-dikey çizgi film videosu olacak bir seri kurgula.
-Tür: {s['genre']}. {('Ana fikir: ' + s['premise']) if s['premise'] else 'Ana fikri sen bul: günlük hayattan, herkesin kendini bulabileceği, merak uyandıran bir olay.'}
-Kurallar: en fazla 3 ana karakter; her part bir merak boşluğuyla (cliffhanger) bitsin;
-izleyici bir sonraki partı izlemeden duramasın; şiddet/korku sahneleri hafif, aile dostu olsun.
-"arc" dizisi tam olarak {s['total_parts']} eleman içersin. "look_en" alanı İngilizce olsun."""
+{s['language']} dilinde, {s['total_parts']} parttan oluşan, her partı ~{s['part_seconds']} saniyelik dikey
+çizgi film olacak bir seri kurgula. Seri, UZUN BİR FİLMİN PARÇALARA BÖLÜNMÜŞ HALİ gibi hissettirmeli:
+tek bir büyük gizem, her part bir öncekinin bittiği yerden devam ediyor.
+Tür: {s['genre']}.
+{('Ana fikir: ' + s['premise']) if s['premise'] else 'Ana fikri sen bul: Türkiye’de günlük hayatta geçen, herkesin kendini koyabileceği, tek cümlede merak uyandıran özgün bir olay.'}
+Kurallar:
+- En fazla 3 ana karakter, Türkçe isimler. Görünüşleri birbirinden çok farklı olsun.
+- Her part yeni bir ipucu/olay versin ve bir cliffhanger ile bitsin; 10., 20. ve son partta büyük ters köşeler olsun.
+- Aile dostu: kan/şiddet yok, gerilim ve gizem var.
+- "arc" dizisi tam olarak {s['total_parts']} eleman içersin."""
     bible = gemini.text_json(cfg["models"]["text"], prompt, BIBLE_SCHEMA)
     state = {"bible": bible, "next_part": 1, "parts": []}
     save_state(state)
@@ -73,28 +109,34 @@ def write_part(cfg, state):
     s = cfg["series"]
     n = state["next_part"]
     bible = state["bible"]
-    prev = "\n".join(f"Part {p['n']}: {p['summary']}" for p in state["parts"][-6:]) or "(ilk part)"
+    prev = "\n".join(f"Part {p['n']}: {p['summary']}" for p in state["parts"][-8:]) or "(ilk part)"
     beat = bible["arc"][n - 1] if n - 1 < len(bible["arc"]) else "Seriyi tatmin edici şekilde bitir."
-    chars = "\n".join(f"- {c['name']} ({c['role']})" for c in bible["characters"])
-    words = int(s["part_seconds"] * 2.4)
-    prompt = f"""Seri: {bible['series_title']} — {bible['logline']}
+    chars = "\n".join(f"- {c['name']}: {c['role']}" for c in bible["characters"])
+    words = int(s["part_seconds"] * 1.8)
+    last = n >= s["total_parts"]
+    prompt = f"""Seri: "{bible['series_title']}" — {bible['logline']}
 Karakterler:
 {chars}
-Önceki partlar:
+Şimdiye kadar:
 {prev}
 
-Şimdi PART {n} / {s['total_parts']} senaryosunu yaz. Bu partta olacak: {beat}
+PART {n}/{s['total_parts']} senaryosunu yaz. Bu partta olacak: {beat}
 
-Kurallar:
-- {s['language']}, toplam anlatım ~{words} kelime, tam {s['scenes_per_part']} sahne.
-- İlk sahne ilk 2 saniyede merak uyandırsın (n>1 ise çok kısa "geçen partta" hatırlatmasıyla başla).
-- Anlatım birinci tekil şahıs ya da sıcak bir anlatıcı ağzından, kısa ve vurucu cümleler.
-- "caption": o sahnenin ekranda çıkacak 2-4 kelimelik BÜYÜK HARF vurucu yazısı.
-- "characters": sahnede görünen karakter adları (yukarıdaki listeden, yoksa boş dizi).
-- "image_prompt_en": sahnenin İngilizce görsel tarifi (mekân, karakterin duygusu/pozu, nesneler). Yazı/harf içermesin.
-- Son sahne güçlü bir cliffhanger + "Part {n + 1} geliyor" çağrısı olsun{' (son part ise seriyi bağla ve kanala abone olmaya çağır)' if n >= s['total_parts'] else ''}.
-- "hook_caption": videonun ilk saniyesinde çıkacak 2-4 kelimelik merak yazısı.
-- "yt_title": '{bible['series_title']} | Part {n}' formatına yakın, merak uyandıran, 70 karakteri aşmayan başlık, #shorts ile.
+KURALLAR
+- {s['language']}, toplam anlatım ~{words} kelime, tam {s['scenes_per_part']} sahne. Sahne başına 1-2 kısa cümle.
+- Anlatım: ana karakterin ağzından, birinci tekil şahıs, konuşur gibi, kısa ve vurucu.
+- SAHNE 1 = HOOK: ilk cümle tek başına izleyiciyi durdurmalı (şaşırtıcı bir iddia, garip bir olay ya da soru).
+  {'Part 1 ise direkt olayın en garip anıyla başla.' if n == 1 else 'Önceki partın cliffhangerını tek cümlede hatırlatıp hemen devam et.'}
+- Ortada en az bir yeni ipucu ve bir "ters köşe" cümlesi olsun.
+- SON SAHNE: {'seriyi bağla, son büyük sırrı aç, kanala abone olmaya çağır.' if last else f'cümle yarıda kesilir gibi güçlü bir cliffhanger, ardından "Part {n + 1} geliyor." de.'}
+- "caption": sahnenin ekranda çıkacak 2-4 kelimelik vurucu yazısı (anlatımı tekrar etme, özetle).
+- Görsel seçimler: karakter isimleri sadece yukarıdaki listeden. 8 sahnede en az 2 "object" sahnesi
+  (telefon mesajı, saat, not, kapı, foto, asansör düğmeleri, soru işareti) ve en az 1 "closeup" olsun.
+  Duyguyu anlatımla uyumlu seç. Gece geçen sahnelerde night=true.
+  Object sahnesinde characters boş dizi olsun. object kullanılmayan sahnede object.type="none".
+- "hook_caption": ilk saniyede çıkacak 2-4 kelimelik merak yazısı.
+- "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.
+- "yt_description": 2 cümlelik merak açıklaması + "#shorts #hikaye #gizem".
 - "summary": bu partta olanların 1-2 cümlelik özeti (sonraki partlar için hafıza)."""
     part = gemini.text_json(cfg["models"]["text"], prompt, PART_SCHEMA)
     part["n"] = n

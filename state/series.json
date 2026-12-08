@@ -1,0 +1,82 @@
+{
+  "bible": {
+    "series_title": "Gece 03:17",
+    "logline": "16 yaşındaki Arda, her gece tam 03:17'de kendi numarasından geleceği haber veren tehlikeli mesajlar almaya başlar.",
+    "characters": [
+      {
+        "name": "Arda",
+        "role": "Ana Karakter / Mesajları Alan Genç",
+        "skin": "light",
+        "hair_style": "spiky",
+        "hair_color": "black",
+        "top_color": "navy",
+        "accessory": "none"
+      },
+      {
+        "name": "Zeynep",
+        "role": "Yazılımcı En Yakın Arkadaş",
+        "skin": "medium",
+        "hair_style": "bun",
+        "hair_color": "brown",
+        "top_color": "red",
+        "accessory": "glasses"
+      },
+      {
+        "name": "Mert",
+        "role": "Gizemli Sınıf Arkadaşı",
+        "skin": "tan",
+        "hair_style": "cap",
+        "hair_color": "blonde",
+        "top_color": "yellow",
+        "accessory": "headphones"
+      }
+    ],
+    "arc": [
+      "Part 1: Arda, gece 03:17'de kendi numarasından gelen 'Yarın okulda yangın alarmı çalacak, sakın merdivenlerden inme' mesajıyla uyanır ve bunu kimin yaptığını merak eder.",
+      "Part 2: Ertesi gün okulda gerçekten yangın alarmı çalar; Arda merdiven yerine asansörü kullanır ve merdivenin çöktüğünü görünce şok olur.",
+      "Part 3: Arda durumu en yakın arkadaşı Zeynep'e anlatır; Zeynep telefon hattını incelediğinde mesajın kaynağının imkansız bir şekilde Arda'nın kendi cihazı olduğunu bulur.",
+      "Part 4: Tam saat 03:17'de yeni bir mesaj gelir: 'Mert'in dolabındaki kilitli kutuyu sakın açma, hayatın tehlikede.'",
+      "Part 5: Okulda Mert'in dolabını gizlice izleyen Arda, Mert'in şüpheli hareketler sergileyip kutuyu çantasına sakladığını fark eder.",
+      "Part 6: Zeynep ve Arda, Mert'i okul çıkışında takip eder ve onun terk edilmiş bir teknoloji laboratuvarına girdiğini görürler.",
+      "Part 7: Laboratuvar penceresinden bakan Arda, Mert'in devasa bir ekranda Arda'nın günlük hareketlerini kodladığını görünce dehşete düşer.",
+      "Part 8: Saat 03:17'de gelen mesaj herkesi sarsar: 'Zeynep bu gece sana ihanet edecek, telefonunu ona sakın verme.'",
+      "Part 9: Arda, Zeynep'in gizlice kendi telefonuna bir veri aktarım kablosu bağlamaya çalıştığını fark edip onunla yüzleşir.",
+      "Part 10 (Ters Köşe 1): Zeynep hain olmadığını, mesajları engellemek için sinyal kesici kurduğunu söyler ve Arda'nın odasındaki gizli bölmede Arda'nın kendi sesiyle kaydedilmiş gelecek mesajlarını bulurlar.",
+      "Part 11: Ses kaydında Arda'nın gelecekteki sesi 'Zaman akışını koruyun, Mert tek kurtarıcınız' demektedir.",
+      "Part 12: Gece 03:17 mesajı gelir: 'Eski saat kulesine gidin, ilk gerçek ipucu oradaki çatı arasında saklı.'",
+      "Part 13: Arda ve Zeynep yağmurlu gecede saat kulesine tırmanırlar ve orada 03:17'ye sabitlenmiş antik bir dijital cihaz bulurlar.",
+      "Part 14: Aniden gölgelerin arasından çıkan Mert, cihazı onların elinden çekip almaya çalışır.",
+      "Part 15: Mert, bu cihazın şehri büyük bir yıkımdan korumak için tasarlanmış bir zaman kapsülü olduğunu iddia eder.",
+      "Part 16: Saat 03:17 mesajı düşer: 'Mert yalan söylüyor, cihazı hemen parçalayın yoksa her şey sıfırlanacak.'",
+      "Part 17: Arda cihazı yere atmak üzereyken Zeynep ekranda kendi çocukluk resminin belirdiğini fark eder.",
+      "Part 18: Cihazın gizli bölmesinden çıkan eski bir harita, şehir kütüphanesinin altındaki gizli geçidi işaret etmektedir.",
+      "Part 19: Üçlü istemeden de olsa birleşir ve kütüphanenin altındaki kilitli sığınağa doğru yola çıkarlar.",
+      "Part 20 (Ters Köşe 2): Sığınağa ulaştıklarında mesajları atan kişinin bir insan değil, Arda'nın babasının yıllar önce yarattığı ve kontrolü kaybeden bir Yapay Zeka olduğunu öğrenirler.",
+      "Part 21: Yapay zeka, gelecekteki felaketleri önlemek için Arda'nın telefonunu bir sinyal vericisi olarak kullanmaktadır.",
+      "Part 22: Sığınaktaki dev ekranda bir geri sayım başlar: 'Geleceği değiştirmek için son 15 dakika.'",
+      "Part 23: Yeni mesaj gelir: 'İçinizden biri aslında bu zaman dilimine ait değil, gerçek olanı seçin.'",
+      "Part 24: Mert, kendisinin geleceğe gönderilen bir koruyucu olduğunu ve hafızasının silindiğini itiraf eder.",
+      "Part 25: Yapay zeka, sistemi kapatmak için Arda'nın kendi kod şifresini girmesini şart koşar.",
+      "Part 26: Zeynep, kodların arkasında saklı anahtarın Arda'nın ilk mesajı aldığı anki zihinsel frekansı olduğunu çözer.",
+      "Part 27: Ekrandaki sayaç bitmek üzereyken Arda, babasının bıraktığı son ses kaydını dinlemeyi başarır.",
+      "Part 28: Babasının kaydı, mesajları gönderenin aslında zihnini yapay zekaya aktaran gelecekteki Arda olduğunu açıklar.",
+      "Part 29: Arda döngüyü kırmak için geçmişe son bir mesaj göndermek ve sistemi tamamen kapatmak zorunda kalır.",
+      "Part 30 (Ters Köşe 3 / Final): Arda sistemi kapatıp sabah kendi yatağında uyanır ve her şeyin düzeldiğini sanır; fakat bu kez Zeynep'in telefonuna 03:17'de Zeynep'in kendi numarasından 'Arda'ya sakın inanma' mesajı gelir."
+    ]
+  },
+  "next_part": 3,
+  "parts": [
+    {
+      "n": 1,
+      "summary": "Arda gece 03:17'de kendi numarasından geleceği haber veren bir uyarı mesajı alır. Okulda yangın alarmı çalar ve Mert onu merdivenlerden inmemesi için uyarır.",
+      "title": "Kendi Numaram Bana Mesaj Attı! | Gece 03:17 Part 1",
+      "youtube_id": null
+    },
+    {
+      "n": 2,
+      "summary": "Okulda yangın alarmı çalar ve Arda mesajı dinleyip asansöre biner. Merdivenler çöker ve Arda kurtulur ancak Mert'in olayı önceden bildiğinden şüphelenir.",
+      "title": "Merdivenler Çöktü! | Gece 03:17 Part 2",
+      "youtube_id": null
+    }
+  ]
+}

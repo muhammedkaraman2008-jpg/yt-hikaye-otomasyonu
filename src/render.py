@@ -1,4 +1,5 @@
 """Sahne görselleri + ses dosyalarından dikey video kurgusu (ffmpeg)."""
+import math
 import os
 import re
 import subprocess
@@ -99,30 +100,66 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(head + "\n".join(ev) + "\n")
 
 
-def scene_clip(cfg, img, dur, out, idx):
+def scene_clip(cfg, layers, dur, out, idx, effect="none", frames=None, punch=False):
+    """layers: {"bg": png, "chars": png|None, "blink": png|None} ya da tek bir görsel yolu."""
+    if isinstance(layers, str):
+        layers = {"bg": layers, "chars": None, "blink": None}
     v = cfg["video"]
     W, H, fps = v["width"], v["height"], v["fps"]
-    n = max(1, round((dur + PAD) * fps))
+    n = frames or max(1, round((dur + PAD) * fps))
     z = v["zoom"]
     zexpr = f"1+{z}*on/{n}" if idx % 2 == 0 else f"{1 + z}-{z}*on/{n}"
-    vf = (f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
-          f"zoompan=z='{zexpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps},"
-          f"format=yuv420p")
-    _run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(fps), "-i", img,
-          "-vf", vf, "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out])
+    yexpr = "ih/2-(ih/zoom/2)"
+    if punch:  # ani yakınlaşma kesmesi
+        zexpr = f"1.32+0.06*on/{n}"
+        yexpr = "ih*0.46-(ih/zoom/2)"
+    inputs = ["-loop", "1", "-framerate", str(fps), "-i", layers["bg"]]
+    fc = (f"[0:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+          f"zoompan=z='{zexpr}':x='iw/2-(iw/zoom/2)':y='{yexpr}':d=1:s={W}x{H}:fps={fps}[bg]")
+    last = "bg"
+    if layers.get("chars"):
+        inputs += ["-loop", "1", "-framerate", str(fps), "-i", layers["chars"],
+                   "-loop", "1", "-framerate", str(fps), "-i", layers["blink"]]
+        bob = "7*sin(2*PI*t/2.2)"
+        blink = f"lt(mod(t+{idx * 0.9:.1f},3.3),0.14)"
+        fc += (f";[bg][1:v]overlay=x=0:y='{bob}':eval=frame[c1]"
+               f";[c1][2:v]overlay=x=0:y='{bob}':eval=frame:enable='{blink}'[c2]")
+        last = "c2"
+    if effect == "shake":
+        fc += (f";[{last}]crop={W - 48}:{H - 48}:'24+if(lt(t,0.6),20*sin(t*95),0)':'24+if(lt(t,0.6),14*cos(t*80),0)',"
+               f"scale={W}:{H}[fx]")
+        last = "fx"
+    elif effect in ("flash_red", "flash_white"):
+        col = "red@0.5" if effect == "flash_red" else "white@0.8"
+        fc += f";[{last}]drawbox=x=0:y=0:w=iw:h=ih:color={col}:t=fill:enable='lt(t,0.16)'[fx]"
+        last = "fx"
+    fc += f";[{last}]format=yuv420p[out]"
+    _run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fc, "-map", "[out]",
+          "-frames:v", str(n), "-r", str(fps), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", out])
 
 
 def render(cfg, part, work, out_mp4):
     scenes = part["scenes"]
-    imgs = [os.path.join(work, f"scene_{i:02d}.png") for i in range(len(scenes))]
+    imgs = part.get("layers") or [os.path.join(work, f"scene_{i:02d}.png") for i in range(len(scenes))]
     wavs = [os.path.join(work, f"scene_{i:02d}.wav") for i in range(len(scenes))]
     durs = [wav_duration(w) for w in wavs]
 
     clips = []
-    for i, (img, d) in enumerate(zip(imgs, durs)):
-        c = os.path.join(work, f"clip_{i:02d}.mp4")
-        scene_clip(cfg, img, d, c, i)
-        clips.append(c)
+    fps = cfg["video"]["fps"]
+    seg_max = cfg["video"].get("cut_seconds", 3.2)
+    for i, (variants, d) in enumerate(zip(imgs, durs)):
+        if not isinstance(variants, list):
+            variants = [variants]
+        total = max(1, round((d + PAD) * fps))
+        k = max(1, math.ceil((d + PAD) / seg_max))
+        bounds = [round(total * j / k) for j in range(k + 1)]
+        for j in range(k):
+            var = variants[j % len(variants)]
+            punch = len(variants) == 1 and j % 2 == 1
+            c = os.path.join(work, f"clip_{i:02d}_{j}.mp4")
+            scene_clip(cfg, var, d, c, i + j, scenes[i].get("effect", "none") if j == 0 else "none",
+                       frames=bounds[j + 1] - bounds[j], punch=punch)
+            clips.append(c)
     lst = os.path.join(work, "clips.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{os.path.abspath(c)}'\n" for c in clips)

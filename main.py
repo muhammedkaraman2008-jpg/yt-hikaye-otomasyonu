@@ -13,13 +13,12 @@ import sys
 
 import yaml
 
-from src import gemini, render, story, visuals
+from src import cartoon, gemini, render, story
 
 
 def load_cfg():
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
-    cfg["style"] = " ".join(cfg["style"].split())
     return cfg
 
 
@@ -29,27 +28,42 @@ def produce(cfg, upload):
         print("Seri bitti, yeni seri başlatılıyor.")
         os.makedirs("state/archive", exist_ok=True)
         shutil.move(story.STATE, f"state/archive/series_{len(os.listdir('state/archive')) + 1}.json")
-        shutil.rmtree(visuals.CHAR_DIR, ignore_errors=True)
         state = story.new_series(cfg)
 
     bible = state["bible"]
     print(f"Seri: {bible['series_title']}  |  Part {state['next_part']}")
-    part = story.write_part(cfg, state)
-    n = part["n"]
+    n = state["next_part"]
     work = f"output/part_{n:03d}"
+    if os.environ.get("REUSE_SCRIPT") and os.path.exists(f"{work}/script.json"):
+        with open(f"{work}/script.json", encoding="utf-8") as f:
+            part = json.load(f)
+    else:
+        part = story.write_part(cfg, state)
     os.makedirs(work, exist_ok=True)
     with open(f"{work}/script.json", "w", encoding="utf-8") as f:
         json.dump(part, f, ensure_ascii=False, indent=2)
+    if os.environ.get("ONLY_SCRIPT"):
+        print(json.dumps(part, ensure_ascii=False, indent=2))
+        return
 
-    chars = visuals.ensure_characters(cfg, bible)
+    cast = {c["name"]: c for c in bible["characters"]}
+    layers = []
     for i, sc in enumerate(part["scenes"]):
-        print(f"  sahne {i + 1}/{len(part['scenes'])}")
-        visuals.scene_image(cfg, sc, chars, f"{work}/scene_{i:02d}.png")
-        gemini.tts(cfg["models"]["tts"], f"{cfg['voice']['direction']} {sc['narration']}",
-                   cfg["voice"]["name"], f"{work}/scene_{i:02d}.wav")
+        print(f"  sahne {i + 1}/{len(part['scenes'])}: {sc['shot']} / {sc['setting']} / {sc['caption']}")
+        layers.append(cartoon.scene_variants(sc, cast, work, i))
+        gemini.tts(cfg["models"]["tts"], sc["narration"],
+                   cfg["voice"]["name"], f"{work}/scene_{i:02d}.wav",
+                   syll_per_sec=cfg["voice"].get("syllables_per_sec"), spoken=sc["narration"])
+    part["layers"] = layers
 
     mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
     print("Video hazır:", mp4)
+
+    from src import qa
+    ok, ratio, extra = qa.check(cfg, part, mp4, work)
+    print(f"Kalite kontrolü: benzerlik {ratio:.2f}" + (f", fazla okunan: {extra}" if extra else ""))
+    if not ok:
+        raise SystemExit("Kalite kontrolü geçilemedi; video YÜKLENMEDİ. Ayrıntı: " + f"{work}/qa.txt")
 
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
