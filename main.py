@@ -29,6 +29,12 @@ def produce(cfg, upload):
         youtube._access_token()
         print("YouTube izni: tamam")
         if os.environ.get("ONLY_CHECK"):
+            import requests
+            r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+                             headers={"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")}, timeout=30)
+            if r.status_code != 200:
+                raise SystemExit(f"Gemini anahtarı çalışmıyor (HTTP {r.status_code})")
+            print("Gemini anahtarı: tamam")
             return
     state = story.load_state() or story.new_series(cfg)
     if state["next_part"] > cfg["series"]["total_parts"]:
