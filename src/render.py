@@ -62,7 +62,7 @@ def _upper_tr(s):
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
-def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False):
+def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False, series=""):
     W, H = cfg["video"]["width"], cfg["video"]["height"]
     colors = cfg["video"]["caption_colors"]
     head = f"""[Script Info]
@@ -77,14 +77,24 @@ Style: Caption,Anton,104,&H002A1517,&H000000FF,{colors[0]},&H00000000,0,0,0,0,10
 Style: Sub,Baloo 2,90,&H00FFFFFF,&H000000FF,&H40261A17,&H00000000,1,0,0,0,100,100,0,0,3,16,0,2,90,90,300,1
 Style: End,Anton,170,&H002A1517,&H000000FF,&H006B6BFF,&H00000000,0,0,0,0,100,100,4,0,3,30,0,5,60,60,0,1
 Style: EndSub,Anton,64,&H00FFFFFF,&H000000FF,&H00261A17,&H00000000,0,0,0,0,100,100,6,0,3,16,0,5,60,60,0,1
-Style: Badge,Anton,50,&H002A1517,&H000000FF,&H00C9D03F,&H00000000,0,0,0,0,100,100,3,0,3,12,0,7,60,60,80,1
+Style: Badge,Anton,58,&H002A1517,&H000000FF,&H00C9D03F,&H00000000,0,0,0,0,100,100,3,0,3,14,0,7,60,60,80,1
+Style: CoverT,Anton,118,&H002A1517,&H000000FF,&H0047B5FF,&H00000000,0,0,0,0,100,100,3,0,3,26,0,5,60,60,0,1
+Style: CoverP,Anton,230,&H00FFFFFF,&H000000FF,&H006B6BFF,&H00000000,0,0,0,0,100,100,6,0,3,34,0,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     total = sum(durations) + PAD * len(durations)
-    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total + tail)},Badge,,0,0,0,,PART {part_n}")
+    badge = f"{_esc(_upper_tr(series))} · PART {part_n}" if series else f"PART {part_n}"
+    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total + tail)},Badge,,0,0,0,,{badge}")
+    # Kapak: ilk 1,5 sn büyük seri adı + PART numarası (Shorts kapağı bu karelerden seçilir)
+    cover_end = 1.5
+    if series:
+        ev.append(f"Dialogue: 4,{_ts(0)},{_ts(cover_end)},CoverT,,0,0,0,,"
+                  f"{{\\pos(540,1060)\\frz-3\\fad(0,250)}}{_esc(_upper_tr(series))}")
+    ev.append(f"Dialogue: 4,{_ts(0)},{_ts(cover_end)},CoverP,,0,0,0,,"
+              f"{{\\pos(540,1290)\\frz2\\fad(0,250)}}PART {part_n}")
     if tail > 0:  # kapanış kartı
         big = "SON" if last_part else f"PART {part_n + 1}"
         small = "ABONE OL, YENİ SERİ GELİYOR" if last_part else "DEVAMI GELİYOR"
@@ -242,7 +252,7 @@ def render(cfg, part, work, out_mp4):
     _concat_wavs(wavs, voice, tail)
     ass = os.path.join(work, "subs.ass")
     build_ass(cfg, scenes, durs, part["n"], part.get("hook_caption", ""), ass, tail,
-              last_part=part.get("last", False))
+              last_part=part.get("last", False), series=part.get("series_title", ""))
 
     from . import sfx
     sfx_wav, music_wav = os.path.join(work, "sfx.wav"), os.path.join(work, "music.wav")
