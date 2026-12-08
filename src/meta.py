@@ -19,6 +19,8 @@ def build(cfg, state, part, n):
     done = {p["n"]: p.get("youtube_id") for p in state.get("parts", [])}
 
     lines = [part.get("yt_description", "").strip(), ""]
+    if state.get("playlist_id"):
+        lines.append(f"📺 Tüm partlar sırayla: https://www.youtube.com/playlist?list={state['playlist_id']}")
     if n > 1 and done.get(1):
         lines.append(f"▶️ Seriyi baştan izle (Part 1): https://youtube.com/shorts/{done[1]}")
     if n > 2 and done.get(n - 1):

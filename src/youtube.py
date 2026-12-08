@@ -61,3 +61,37 @@ def upload(cfg, mp4, title, description, tags):
                          headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"})
     r.raise_for_status()
     return r.json()["id"]
+
+
+# ---------------------------------------------------------------- oynatma listesi
+# "youtube" izni gerekir (sadece youtube.upload yetmez). İzin yoksa bu kısım atlanır, yükleme yine yapılır.
+API = "https://www.googleapis.com/youtube/v3"
+
+
+def scopes(token):
+    r = requests.get("https://oauth2.googleapis.com/tokeninfo", params={"access_token": token}, timeout=30)
+    return r.json().get("scope", "").split() if r.ok else []
+
+
+def can_manage(token):
+    return any(s.endswith("/auth/youtube") or s.endswith("/auth/youtube.force-ssl") for s in scopes(token))
+
+
+def ensure_playlist(token, title, description):
+    """Seri listesi yoksa herkese açık oluşturur; liste kimliğini döner."""
+    r = requests.post(f"{API}/playlists", params={"part": "snippet,status"},
+                      headers={"Authorization": f"Bearer {token}"},
+                      json={"snippet": {"title": title[:150], "description": description[:4900],
+                                        "defaultLanguage": "tr"},
+                            "status": {"privacyStatus": "public"}}, timeout=60)
+    r.raise_for_status()
+    return r.json()["id"]
+
+
+def add_to_playlist(token, playlist_id, video_id):
+    r = requests.post(f"{API}/playlistItems", params={"part": "snippet"},
+                      headers={"Authorization": f"Bearer {token}"},
+                      json={"snippet": {"playlistId": playlist_id,
+                                        "resourceId": {"kind": "youtube#video", "videoId": video_id}}},
+                      timeout=60)
+    r.raise_for_status()

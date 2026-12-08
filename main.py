@@ -26,8 +26,9 @@ def produce(cfg, upload):
     if upload and cfg["youtube"]["upload"]:
         # YouTube izni bozuksa Gemini kotasını boşa harcamadan en başta dur
         from src import youtube
-        youtube._access_token()
-        print("YouTube izni: tamam")
+        tok = youtube._access_token()
+        print("YouTube izni: tamam" + (" (oynatma listesi izni de var)" if youtube.can_manage(tok)
+                                       else " (sadece yükleme; oynatma listesi atlanacak)"))
         if os.environ.get("ONLY_CHECK"):
             import requests
             r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
@@ -94,10 +95,30 @@ def produce(cfg, upload):
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
         from src import meta
+        tok = youtube._access_token()
+        manage = youtube.can_manage(tok)
+        if manage and not state.get("playlist_id"):
+            try:  # serinin oynatma listesi: bir kez oluşturulur, eski partlar da eklenir
+                pl = youtube.ensure_playlist(tok, f"{bible['series_title']} | Tüm Partlar",
+                                             f"{bible['logline']}\n\nSeriyi Part 1'den sırayla izle.")
+                state["playlist_id"] = pl
+                print("Oynatma listesi oluşturuldu: https://www.youtube.com/playlist?list=" + pl)
+                for p in sorted(state["parts"], key=lambda p: p["n"]):
+                    if p.get("youtube_id"):
+                        youtube.add_to_playlist(tok, pl, p["youtube_id"])
+                story.save_state(state)
+            except Exception as e:  # liste olmasa da video yüklensin
+                print("Oynatma listesi oluşturulamadı:", str(e)[:200])
         desc, tags = meta.build(cfg, state, part, n)
         vid = youtube.upload(cfg, mp4, part["yt_title"], desc, tags)
         print("Yüklendi: https://youtube.com/shorts/" + vid)
         part["youtube_id"] = vid
+        if manage and state.get("playlist_id"):
+            try:
+                youtube.add_to_playlist(youtube._access_token(), state["playlist_id"], vid)
+                print("Oynatma listesine eklendi")
+            except Exception as e:
+                print("Oynatma listesine eklenemedi:", str(e)[:200])
 
     state["parts"].append({"n": n, "summary": part["summary"], "title": part["yt_title"],
                            "youtube_id": part.get("youtube_id")})
