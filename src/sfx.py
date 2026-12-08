@@ -183,7 +183,7 @@ def _write(path, x):
         w.writeframes((x * 32767).astype("<i2").tobytes())
 
 
-def build_tracks(scenes, scene_starts, scene_durs, cut_times, total, sfx_path, music_path):
+def build_tracks(scenes, scene_starts, scene_durs, cut_times, total, sfx_path, music_path, cta_at=None):
     """scene_starts/durs: saniye; cut_times: sahne içi kesmelerin zamanları."""
     trk = np.zeros(int((total + 0.5) * SR))
     W, P, B = whoosh(), pop(), boom()
@@ -206,6 +206,9 @@ def build_tracks(scenes, scene_starts, scene_durs, cut_times, total, sfx_path, m
             _place(trk, B, t0)
     for c in cut_times:
         _place(trk, whoosh(0.3, 0.16), max(0, c - 0.12))
+    if cta_at is not None:  # "abone ol" çıkarken çift pop
+        _place(trk, pop(0.32), cta_at)
+        _place(trk, pop(0.26), cta_at + 0.25)
     last_t0, last_d = scene_starts[-1], scene_durs[-1]
     _place(trk, riser(max(1.0, last_d - 0.3)), last_t0)
     _place(trk, sting(), last_t0 + last_d - 0.25)
