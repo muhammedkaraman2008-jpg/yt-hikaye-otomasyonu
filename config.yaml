@@ -31,6 +31,7 @@ qa:
   min_similarity: 0.85      # ses senaryodan bu kadar farklıysa video yüklenmez
 
 youtube:
+  channel_name: "Sıradaki Part"
   privacy: "unlisted"       # ilk hafta test için liste dışı; sonra "public" yap
   publish_hours_tr: [12, 16, 20]   # "public" iken videolar tam bu saatlerde yayına girer
   category_id: "24"         # 24 = Entertainment

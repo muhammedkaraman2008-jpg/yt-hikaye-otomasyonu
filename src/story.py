@@ -136,7 +136,8 @@ KURALLAR
   Object sahnesinde characters boş dizi olsun. object kullanılmayan sahnede object.type="none".
 - "hook_caption": ilk saniyede çıkacak 2-4 kelimelik merak yazısı.
 - "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.
-- "yt_description": 2 cümlelik merak açıklaması + "#shorts #hikaye #gizem".
+- "yt_description": izleyiciyi yakalayan 2 cümlelik merak açıklaması (spoiler verme, hashtag ve link yazma).
+- "yt_tags": bu partın konusuna özel 8-12 Türkçe arama kelimesi (ör. "gizemli mesaj", "okul hikayesi"); tekrar etme.
 - "summary": bu partta olanların 1-2 cümlelik özeti (sonraki partlar için hafıza)."""
     part = gemini.text_json(cfg["models"]["text"], prompt, PART_SCHEMA)
     part["n"] = n

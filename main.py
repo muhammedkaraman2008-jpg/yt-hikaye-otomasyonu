@@ -86,7 +86,9 @@ def produce(cfg, upload):
 
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
-        vid = youtube.upload(cfg, mp4, part["yt_title"], part["yt_description"], part["yt_tags"])
+        from src import meta
+        desc, tags = meta.build(cfg, state, part, n)
+        vid = youtube.upload(cfg, mp4, part["yt_title"], desc, tags)
         print("Yüklendi: https://youtube.com/shorts/" + vid)
         part["youtube_id"] = vid
 
