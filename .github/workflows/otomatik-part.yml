@@ -2,7 +2,8 @@ name: Otomatik part üret ve yükle
 
 on:
   schedule:
-    # Her gün 16:17 ve 20:17 (Türkiye saati) = 13:17 ve 17:17 UTC
+    # Her gün 12:17, 16:17 ve 20:17 (Türkiye saati) = 09:17, 13:17 ve 17:17 UTC
+    - cron: "17 9 * * *"
     - cron: "17 13 * * *"
     - cron: "17 17 * * *"
   workflow_dispatch: {}

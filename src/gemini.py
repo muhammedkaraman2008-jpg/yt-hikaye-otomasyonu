@@ -131,3 +131,82 @@ def tts(model, text, voice, out_wav, syll_per_sec=None, spoken=""):
                 tighten(out_wav, syll_per_sec, spoken)
             return out_wav
     raise RuntimeError("Gemini ses döndürmedi")
+
+
+def _syll(text):
+    return sum(ch in "aeıioöuüAEIİOÖUÜâîû" for ch in text) or 1
+
+
+def split_by_pauses(wav, texts):
+    """Tek parça seslendirmeyi sahnelere böler: sessiz aralıklardan, hece oranına en yakın olanları seçer.
+    Bölünemezse None döner."""
+    import numpy as np
+    with wave.open(wav) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float) / 32768
+    hop = int(sr * 0.02)
+    n = len(x) // hop
+    if n < 10:
+        return None
+    rms = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-9
+    db = 20 * np.log10(rms / rms.max())
+    quiet = db < -38
+    voiced = np.where(~quiet)[0]
+    if len(voiced) == 0:
+        return None
+    first, last = voiced[0], voiced[-1]
+    gaps = []  # (orta nokta, uzunluk) — kare cinsinden
+    i = first
+    while i <= last:
+        if quiet[i]:
+            j = i
+            while j <= last and quiet[j]:
+                j += 1
+            if j - i >= 10:  # ≥ 0.2 sn
+                gaps.append(((i + j) // 2, j - i))
+            i = j
+        else:
+            i += 1
+    k = len(texts) - 1
+    if len(gaps) < k:
+        return None
+    syl = [_syll(t) for t in texts]
+    cum = np.cumsum(syl)[:-1] / sum(syl)
+    span = last - first
+    cuts, start = [], 0
+    for b, frac in enumerate(cum):
+        target = first + frac * span
+        remaining = k - b - 1
+        cand = gaps[start:len(gaps) - remaining]
+        # hedefe yakın ve uzun duraklamayı tercih et
+        best = min(range(len(cand)), key=lambda q: abs(cand[q][0] - target) - 3 * cand[q][1])
+        cuts.append(cand[best][0])
+        start += best + 1
+    bounds = [0] + [c * hop for c in cuts] + [len(x)]
+    segs = [x[a:b] for a, b in zip(bounds, bounds[1:])]
+    for s, t in zip(segs, texts):  # makul konuşma hızı mı?
+        rate = _syll(t) / max(len(s) / sr, 0.1)
+        if not 2.0 <= rate <= 10.0:
+            return None
+    return segs, sr
+
+
+def tts_part(model, texts, voice, out_wavs, syll_per_sec=None):
+    """Bütün sahneleri TEK istekte seslendirir (kota 8 kat az harcanır), sonra sahnelere böler.
+    Bölme güvenilir değilse False döner; çağıran sahne sahne seslendirmeye geçer."""
+    import numpy as np
+    full = out_wavs[0] + ".full.wav"
+    tts(model, "\n\n".join(t.strip() for t in texts), voice, full)
+    res = split_by_pauses(full, texts)
+    if not res:
+        return False
+    segs, sr = res
+    for s, path, t in zip(segs, out_wavs, texts):
+        with wave.open(path, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes((np.clip(s, -1, 1) * 32767).astype("<i2").tobytes())
+        if syll_per_sec:
+            tighten(path, syll_per_sec, t)
+    return True

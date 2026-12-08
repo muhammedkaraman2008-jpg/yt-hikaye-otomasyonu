@@ -52,10 +52,21 @@ def produce(cfg, upload):
     for i, sc in enumerate(part["scenes"]):
         print(f"  sahne {i + 1}/{len(part['scenes'])}: {sc['shot']} / {sc['setting']} / {sc['caption']}")
         layers.append(cartoon.scene_variants(sc, cast, work, i))
-        gemini.tts(cfg["models"]["tts"], sc["narration"],
-                   cfg["voice"]["name"], f"{work}/scene_{i:02d}.wav",
-                   syll_per_sec=cfg["voice"].get("syllables_per_sec"), spoken=sc["narration"])
     part["layers"] = layers
+
+    # Seslendirme: önce bütün partı tek istekte dene (kota dostu), olmazsa sahne sahne
+    texts = [sc["narration"] for sc in part["scenes"]]
+    wavs = [f"{work}/scene_{i:02d}.wav" for i in range(len(texts))]
+    spd = cfg["voice"].get("syllables_per_sec")
+    try:
+        ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
+    except RuntimeError as e:
+        print("  tek parça seslendirme başarısız:", str(e)[:200])
+        ok = False
+    print("  seslendirme:", "tek istekte yapıldı" if ok else "sahne sahne yapılıyor")
+    if not ok:
+        for t, w in zip(texts, wavs):
+            gemini.tts(cfg["models"]["tts"], t, cfg["voice"]["name"], w, syll_per_sec=spd, spoken=t)
 
     mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
     print("Video hazır:", mp4)

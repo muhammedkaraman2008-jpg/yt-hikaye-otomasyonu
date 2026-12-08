@@ -11,7 +11,7 @@ Bir hikâye, onlarca part. Her part bir sırla biter. 🌙
 
 Sıradaki Part'ta uzun gizem ve gerilim hikâyelerini film gibi parçalara bölüp anlatıyoruz. Her bölümün sonunda bir soru kalıyor; cevabı sıradaki partta.
 
-🕓 Her gün 16:17 ve 20:17'de yeni part
+🕓 Her gün 3 yeni part: 12:17, 16:17 ve 20:17
 📺 Seriyi baştan izlemek için Oynatma Listeleri'ne bak
 🔔 Abone ol, hiçbir partı kaçırma
 
