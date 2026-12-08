@@ -24,7 +24,7 @@ video:
   zoom: 0.10                # sahne boyunca hafif yakınlaşma oranı
   music: "assets/music.mp3" # varsa arka plan müziği (yoksa atlanır)
   music_volume: 0.12
-  caption_colors: ["&H0000E5FF", "&H0036E06B"]  # ASS BGR: sarı, yeşil (sırayla)
+  caption_colors: ["&H0047B5FF", "&H006B6BFF", "&H00C9D03F"]  # yazı bandı renkleri (ASS BGR): kehribar, mercan, turkuaz
 
 qa:
   min_similarity: 0.85      # ses senaryodan bu kadar farklıysa video yüklenmez

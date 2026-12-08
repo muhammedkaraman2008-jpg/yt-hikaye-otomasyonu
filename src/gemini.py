@@ -31,8 +31,13 @@ def _call(model, body, retries=3):
 def _call_one(model, body, retries):
     url = f"{BASE}/{model}:generateContent"
     for i in range(retries):
-        r = requests.post(url, json=body, timeout=300,
-                          headers={"x-goog-api-key": _key(), "Content-Type": "application/json"})
+        try:
+            r = requests.post(url, json=body, timeout=150,
+                              headers={"x-goog-api-key": _key(), "Content-Type": "application/json"})
+        except requests.RequestException as e:
+            if i < retries - 1:
+                continue
+            raise RuntimeError(f"Gemini {model} bağlantı/zaman aşımı: {e}")
         if r.status_code in (429, 500, 502, 503, 504) and i < retries - 1:
             time.sleep(8 * (i + 1))
             continue

@@ -71,23 +71,24 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{FONT},132,{colors[0]},&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,2,-4,1,9,4,8,60,60,190,1
-Style: Sub,{FONT},104,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,7,3,2,70,70,330,1
-Style: Badge,{FONT},64,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,3,14,0,7,50,50,70,1
+Style: Caption,Anton,104,&H002A1517,&H000000FF,{colors[0]},&H00000000,0,0,0,0,100,100,3,0,3,22,0,8,90,90,210,1
+Style: Sub,Baloo 2,90,&H00FFFFFF,&H000000FF,&H40261A17,&H00000000,1,0,0,0,100,100,0,0,3,16,0,2,90,90,300,1
+Style: Badge,Anton,50,&H002A1517,&H000000FF,&H00C9D03F,&H00000000,0,0,0,0,100,100,3,0,3,12,0,7,60,60,80,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     total = sum(durations) + PAD * len(durations)
-    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total)},Badge,,0,0,0,,{{\\3c&H2A1AE0&}}PART {part_n}")
+    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total)},Badge,,0,0,0,,PART {part_n}")
     t = 0.0
     pop = r"{\fscx60\fscy60\t(0,180,\fscx108\fscy108)\t(180,280,\fscx100\fscy100)}"
     for i, (sc, d) in enumerate(zip(scenes, durations)):
         cap = hook if (i == 0 and hook) else sc["caption"]
         col = colors[i % len(colors)]
+        tilt = (-3, 2, -2, 3)[i % 4]
         ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d + PAD)},Caption,,0,0,0,,"
-                  f"{{\\1c{col}}}{pop}{_esc(_upper_tr(cap))}")
+                  f"{{\\3c{col}\\frz{tilt}}}{pop}{_esc(_upper_tr(cap))}")
         chunks = _chunks(sc["narration"])
         n_chars = sum(len(c) for c in chunks) or 1
         ct = t
@@ -102,6 +103,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def scene_clip(cfg, layers, dur, out, idx, effect="none", frames=None, punch=False):
     """layers: {"bg": png, "chars": png|None, "blink": png|None} ya da tek bir görsel yolu."""
+    if os.environ.get("REUSE_CLIPS") and os.path.exists(out):
+        return
     if isinstance(layers, str):
         layers = {"bg": layers, "chars": None, "blink": None}
     v = cfg["video"]
@@ -179,7 +182,7 @@ def render(cfg, part, work, out_mp4):
               f"[v][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-14:TP=-1.5[a]")
     else:
         af = "[1:a]aresample=48000,loudnorm=I=-14:TP=-1.5[a]"
-    cmd += ["-filter_complex", f"[0:v]subtitles={ass}:fontsdir={FONT_DIR}[vv];{af}",
+    cmd += ["-filter_complex", f"[0:v]noise=alls=7:allf=t,vignette=angle=PI/5,subtitles={ass}:fontsdir={FONT_DIR}[vv];{af}",
             "-map", "[vv]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-movflags", "+faststart", out_mp4]
