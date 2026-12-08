@@ -7,7 +7,12 @@ on:
     - cron: "37 7 * * *"
     - cron: "37 11 * * *"
     - cron: "37 15 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      sadece_kontrol:
+        description: "Sadece YouTube iznini kontrol et (video üretme)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          ONLY_CHECK: ${{ inputs.sadece_kontrol && '1' || '' }}
         run: python main.py
       - name: Video dosyasını sakla (7 gün)
         if: always()

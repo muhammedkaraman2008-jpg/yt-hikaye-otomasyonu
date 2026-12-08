@@ -23,6 +23,13 @@ def load_cfg():
 
 
 def produce(cfg, upload):
+    if upload and cfg["youtube"]["upload"]:
+        # YouTube izni bozuksa Gemini kotasını boşa harcamadan en başta dur
+        from src import youtube
+        youtube._access_token()
+        print("YouTube izni: tamam")
+        if os.environ.get("ONLY_CHECK"):
+            return
     state = story.load_state() or story.new_series(cfg)
     if state["next_part"] > cfg["series"]["total_parts"]:
         print("Seri bitti, yeni seri başlatılıyor.")
