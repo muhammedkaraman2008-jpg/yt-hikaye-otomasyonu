@@ -31,7 +31,7 @@ qa:
   min_similarity: 0.85      # ses senaryodan bu kadar farklıysa video yüklenmez
 
 youtube:
-  privacy: "public"         # public | unlisted | private
+  privacy: "unlisted"       # ilk hafta test için liste dışı; sonra "public" yap
   category_id: "24"         # 24 = Entertainment
   made_for_kids: false
   upload: true
