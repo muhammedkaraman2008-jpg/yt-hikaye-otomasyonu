@@ -47,6 +47,7 @@ def produce(cfg, upload):
         return
 
     cast = {c["name"]: c for c in bible["characters"]}
+    part["last"] = n >= cfg["series"]["total_parts"]
     layers = []
     for i, sc in enumerate(part["scenes"]):
         print(f"  sahne {i + 1}/{len(part['scenes'])}: {sc['shot']} / {sc['setting']} / {sc['caption']}")

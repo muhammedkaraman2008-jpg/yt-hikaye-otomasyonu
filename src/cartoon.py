@@ -222,7 +222,14 @@ def _accessory(acc):
     return ""
 
 
-def character(c, emotion="neutral", pose="stand", blink=False, uid="c"):
+def _talk_mouth(e):
+    y = 78
+    big = e in ("shocked", "scared")
+    return (f'<ellipse cx="0" cy="{y + 6}" rx="{26 if big else 22}" ry="{30 if big else 20}" fill="{EYE}"/>'
+            f'<ellipse cx="0" cy="{y + (20 if big else 15)}" rx="13" ry="7" fill="#e86b7b"/>')
+
+
+def character(c, emotion="neutral", pose="stand", blink=False, uid="c", talk=False):
     """Ayak tabanı (0,0), boy ~1050 birim. SVG grubu döner."""
     skin = SKINS.get(c.get("skin"), SKINS["light"])
     skin_d = _shade(skin, 0.86)
@@ -280,7 +287,7 @@ def character(c, emotion="neutral", pose="stand", blink=False, uid="c"):
              f'<ellipse cx="88" cy="42" rx="26" ry="14" fill="{CORAL}" opacity="{blush_o}"/>')
     p.append(_brows(emotion))
     p.append(_eyes(emotion, blink).replace("SKINCOLOR", skin))
-    p.append(_mouth(emotion))
+    p.append(_talk_mouth(emotion) if talk else _mouth(emotion))
     if emotion in ("scared", "worried", "shocked"):
         p.append('<path d="M 120 -100 Q 104 -62 120 -52 Q 136 -62 120 -100 Z" fill="#9ad8f2"/>')
     if emotion == "angry":
@@ -292,8 +299,8 @@ def character(c, emotion="neutral", pose="stand", blink=False, uid="c"):
     return "".join(p)
 
 
-def _figure(look, ch, blink, x, y, sc, uid, close=False, night=False):
-    body = character(look, ch.get("emotion", "neutral"), ch.get("pose", "stand"), blink, uid)
+def _figure(look, ch, blink, x, y, sc, uid, close=False, night=False, talk=False):
+    body = character(look, ch.get("emotion", "neutral"), ch.get("pose", "stand"), blink, uid, talk)
     s = []
     if not close:  # uzun çapraz yer gölgesi
         s.append(f'<polygon points="{x - 70 * sc},{y} {x + 70 * sc},{y} {x + 470 * sc},{y + 120 * sc} '
@@ -328,9 +335,55 @@ def _window(x, y, w, h, pal, night):
 
 
 def _room(pal, fy=1480):
-    return (f'<rect width="{W}" height="{H}" fill="{pal["wall"]}"/>'
-            f'<rect x="0" y="{fy}" width="{W}" height="{H - fy}" fill="{pal["floor"]}"/>'
+    stripes = "".join(f'<rect x="{x}" y="0" width="28" height="{fy}" fill="#000000" opacity="0.035"/>'
+                      for x in range(0, W, 72))
+    planks = "".join(f'<rect x="0" y="{y}" width="{W}" height="4" fill="#000000" opacity="0.06"/>'
+                     for y in range(fy + 90, H, 110))
+    return (f'<rect width="{W}" height="{H}" fill="{pal["wall"]}"/>{stripes}'
+            f'<rect x="0" y="{fy - 60}" width="{W}" height="60" fill="{pal["wall2"]}"/>'
+            f'<rect x="0" y="{fy}" width="{W}" height="{H - fy}" fill="{pal["floor"]}"/>{planks}'
             f'<rect x="0" y="{fy}" width="{W}" height="26" fill="{pal["floor2"]}"/>')
+
+
+def _poster(x, y, w, h, pal, kind=0):
+    s = [f'<rect x="{x + 10}" y="{y + 10}" width="{w}" height="{h}" fill="#000000" opacity="0.18"/>',
+         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{pal["wall2"]}"/>',
+         f'<rect x="{x + 14}" y="{y + 14}" width="{w - 28}" height="{h - 28}" fill="{["#2b3a6e", "#6b3e5e", "#2f5d50"][kind % 3]}"/>']
+    cx, cy = x + w / 2, y + h * 0.45
+    if kind % 3 == 0:  # gezegen
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{w * 0.2}" fill="{AMBER}"/>'
+                 f'<ellipse cx="{cx}" cy="{cy}" rx="{w * 0.36}" ry="{w * 0.08}" fill="none" stroke="#fff3d6" stroke-width="6"/>')
+    elif kind % 3 == 1:  # dağ
+        s.append(f'<polygon points="{x + 20},{y + h - 20} {cx - 10},{y + h * 0.3} {x + w - 20},{y + h - 20}" fill="{CORAL}"/>'
+                 f'<circle cx="{x + w * 0.72}" cy="{y + h * 0.25}" r="{w * 0.08}" fill="#fff3d6"/>')
+    else:  # soru işareti
+        s.append(_text(cx, y + h * 0.7, "?", h * 0.6, fill=TEAL, font="Anton", weight="normal"))
+    return "".join(s)
+
+
+def _shelf(x, y, w, pal):
+    rnd = random.Random(x + y)
+    s = [f'<rect x="{x}" y="{y}" width="{w}" height="16" rx="4" fill="{pal["floor2"]}"/>']
+    bx = x + 10
+    while bx < x + w - 30:
+        bw, bh = rnd.randint(18, 34), rnd.randint(70, 110)
+        col = rnd.choice([AMBER, CORAL, TEAL, "#8f7fd6", "#e8e4dc"])
+        s.append(f'<rect x="{bx}" y="{y - bh}" width="{bw}" height="{bh}" rx="3" fill="{col}" opacity="0.85"/>')
+        bx += bw + 4
+    return "".join(s)
+
+
+def _wall_clock(cx, cy, r):
+    return (f'<circle cx="{cx + 8}" cy="{cy + 8}" r="{r}" fill="#000000" opacity="0.18"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#2b2840"/><circle cx="{cx}" cy="{cy}" r="{r - 12}" fill="#fbf7ef"/>'
+            f'<rect x="{cx - 4}" y="{cy - r * 0.6}" width="8" height="{r * 0.6}" rx="4" fill="{EYE}"/>'
+            f'<rect x="{cx}" y="{cy - 4}" width="{r * 0.45}" height="8" rx="4" fill="{EYE}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="7" fill="{CORAL}"/>')
+
+
+def _rug(cx, cy, rx, ry, col):
+    return (f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{col}" opacity="0.85"/>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx - 30}" ry="{ry - 14}" fill="none" stroke="#fff3d6" stroke-width="5" opacity="0.35"/>')
 
 
 def background(setting, night=False):
@@ -339,6 +392,8 @@ def background(setting, night=False):
     if setting == "bedroom":
         s.append(_room(pal))
         s.append(_window(610, 330, 330, 430, pal, night))
+        s.append(_poster(110, 380, 240, 330, pal, 0) + _shelf(90, 940, 330, pal))
+        s.append(_rug(560, 1690, 380, 90, CORAL if night else "#d9774b"))
         s.append(_beam(775, 760, 330, 560, 1700, 620, pal["light"], 0.10 if night else 0.18))
         s.append(f'<rect x="-40" y="1240" width="560" height="270" rx="40" fill="{pal["furn"]}"/>'
                  f'<rect x="-40" y="1170" width="250" height="120" rx="50" fill="{_shade(pal["furn2"], 1.3)}"/>'
@@ -352,6 +407,7 @@ def background(setting, night=False):
         s.append(_room(pal))
         s.append(_window(120, 330, 300, 430, pal, night))
         s.append(_beam(270, 760, 300, 480, 1700, 600, pal["light"], 0.09 if night else 0.16))
+        s.append(_shelf(610, 900, 330, pal) + _rug(540, 1700, 420, 95, TEAL if night else "#2b9b98"))
         s.append(f'<rect x="620" y="420" width="260" height="200" rx="14" fill="{pal["wall2"]}"/>'
                  f'<rect x="645" y="445" width="210" height="150" rx="8" fill="{pal["furn2"]}"/>'
                  f'<circle cx="760" cy="520" r="40" fill="{pal["accent"]}" opacity="0.6"/>')
@@ -365,6 +421,7 @@ def background(setting, night=False):
             s.append(f'<rect x="{i + 6}" y="900" width="108" height="56" rx="8" fill="{pal["wall2"]}"/>'
                      f'<rect x="{i + 66}" y="968" width="108" height="56" rx="8" fill="{pal["wall2"]}"/>')
         s.append(_window(380, 330, 320, 380, pal, night))
+        s.append(_wall_clock(170, 480, 85))
         s.append(f'<rect x="0" y="1250" width="{W}" height="310" fill="{pal["furn"]}"/>'
                  f'<rect x="0" y="1228" width="{W}" height="36" fill="{_shade(pal["furn2"], 1.4)}"/>'
                  f'<rect x="860" y="560" width="220" height="1000" rx="24" fill="{_shade(pal["wall2"], 0.9)}"/>'
@@ -389,11 +446,17 @@ def background(setting, night=False):
                  f'<rect x="110" y="450" width="860" height="440" rx="10" fill="#26493f"/>'
                  f'<path d="M 170 540 q 60 -40 120 0 t 120 0" stroke="#ffffff" stroke-width="7" fill="none" opacity="0.6"/>'
                  f'<rect x="170" y="620" width="300" height="10" rx="5" fill="#ffffff" opacity="0.4"/>')
+        s.append(_wall_clock(930, 250, 70) + _poster(80, 150, 200, 230, pal, 1))
         s.append(f'<rect x="40" y="1360" width="400" height="44" rx="12" fill="{pal["furn2"]}"/>'
                  f'<rect x="640" y="1360" width="400" height="44" rx="12" fill="{pal["furn2"]}"/>')
     elif setting == "street":
         s.append(f'<rect width="{W}" height="{H}" fill="{pal["sky"]}"/>'
                  f'<rect y="700" width="{W}" height="800" fill="{pal["sky2"]}"/>')
+        if night:
+            r2 = random.Random(3)
+            s.append("".join(f'<circle cx="{r2.uniform(0, W):.0f}" cy="{r2.uniform(60, 650):.0f}" r="{r2.uniform(2, 4.5):.1f}" '
+                             f'fill="#ffffff" opacity="{r2.uniform(0.4, 0.9):.2f}"/>' for _ in range(40)))
+            s.append(f'<circle cx="230" cy="300" r="70" fill="{pal["win"]}"/><circle cx="258" cy="282" r="62" fill="{pal["sky"]}"/>')
         rnd = random.Random(11)
         for layer, (base, op) in enumerate([(1180, 0.55), (1450, 1.0)]):
             x = -30
@@ -559,7 +622,7 @@ def object_layer(obj):
 
 
 # ---------------------------------------------------------------- sahne
-def render_scene(scene, cast, out_dir, idx):
+def render_scene(scene, cast, out_dir, idx, narrator=None):
     """scene: setting, night, shot, characters[{name,emotion,pose}], object{...}. Katman yollarını döner."""
     ensure_fonts()
     os.makedirs(out_dir, exist_ok=True)
@@ -574,7 +637,7 @@ def render_scene(scene, cast, out_dir, idx):
     _png(bg_svg, bg)
 
     chars = [] if is_obj else [c for c in scene.get("characters", []) if c.get("name") in cast][:2]
-    paths = {"bg": bg, "chars": None, "blink": None}
+    paths = {"bg": bg, "chars": None, "blink": None, "talk": None}
     if not chars:
         return paths
     close = scene.get("shot") == "closeup" and len(chars) == 1
@@ -584,19 +647,24 @@ def render_scene(scene, cast, out_dir, idx):
         places = [(540, 1730, 1.08)]
     else:
         places = [(310, 1740, 0.95), (780, 1740, 0.95)]
-    for blink in (False, True):
+    narrator = narrator or next(iter(cast), None)
+    has_narr = any(ch["name"] == narrator for ch in chars)
+    for kind in ("chars", "blink", "talk"):
+        if kind == "talk" and not has_narr:
+            continue
         g = []
         for k, ((x, y, sc), ch) in enumerate(zip(places, chars)):
-            g.append(_figure(cast[ch["name"]], ch, blink, x, y, sc, f"{idx}_{k}", close, night))
-        p = os.path.join(out_dir, f"scene_{idx:02d}_chars{'_blink' if blink else ''}.png")
+            g.append(_figure(cast[ch["name"]], ch, kind == "blink", x, y, sc, f"{idx}_{k}", close, night,
+                             talk=(kind == "talk" and ch["name"] == narrator)))
+        p = os.path.join(out_dir, f"scene_{idx:02d}_{kind}.png")
         _png(_svg("".join(g)), p)
-        paths["blink" if blink else "chars"] = p
+        paths[kind] = p
     return paths
 
 
-def scene_variants(scene, cast, out_dir, idx):
+def scene_variants(scene, cast, out_dir, idx, narrator=None):
     """Hızlı kurgu için sahnenin kesme varyantları: geniş <-> yakın plan dönüşümü."""
-    base = render_scene(scene, cast, out_dir, idx)
+    base = render_scene(scene, cast, out_dir, idx, narrator)
     chars = [c for c in scene.get("characters", []) if c.get("name") in cast]
     if scene.get("shot") == "object" or not chars:
         return [base]
@@ -607,7 +675,7 @@ def scene_variants(scene, cast, out_dir, idx):
     else:
         alt["shot"] = "closeup"
         alt["characters"] = chars[-1:] if len(chars) > 1 else chars[:1]
-    return [base, render_scene(alt, cast, out_dir, idx * 10 + 100)]
+    return [base, render_scene(alt, cast, out_dir, idx * 10 + 100, narrator)]
 
 
 def preview(cast, scene, path):

@@ -8,6 +8,7 @@ import wave
 FONT_DIR = "assets/fonts"
 FONT = "Bangers"
 PAD = 0.25  # sahneler arası nefes payı (sn)
+TAIL = 1.6  # son sahneden sonra kapanış ekranı (sn)
 
 
 def _run(cmd):
@@ -21,7 +22,7 @@ def wav_duration(path):
         return w.getnframes() / w.getframerate()
 
 
-def _concat_wavs(paths, out):
+def _concat_wavs(paths, out, tail=0.0):
     params = None
     with wave.open(out, "wb") as o:
         for p in paths:
@@ -31,6 +32,7 @@ def _concat_wavs(paths, out):
                     o.setparams(params)
                 o.writeframes(w.readframes(w.getnframes()))
                 o.writeframes(b"\x00" * int(params.framerate * PAD) * params.sampwidth * params.nchannels)
+        o.writeframes(b"\x00" * int(params.framerate * tail) * params.sampwidth * params.nchannels)
 
 
 def _ts(t):
@@ -60,7 +62,7 @@ def _upper_tr(s):
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
-def build_ass(cfg, scenes, durations, part_n, hook, path):
+def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False):
     W, H = cfg["video"]["width"], cfg["video"]["height"]
     colors = cfg["video"]["caption_colors"]
     head = f"""[Script Info]
@@ -73,6 +75,8 @@ WrapStyle: 0
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Caption,Anton,104,&H002A1517,&H000000FF,{colors[0]},&H00000000,0,0,0,0,100,100,3,0,3,22,0,8,90,90,210,1
 Style: Sub,Baloo 2,90,&H00FFFFFF,&H000000FF,&H40261A17,&H00000000,1,0,0,0,100,100,0,0,3,16,0,2,90,90,300,1
+Style: End,Anton,170,&H002A1517,&H000000FF,&H006B6BFF,&H00000000,0,0,0,0,100,100,4,0,3,30,0,5,60,60,0,1
+Style: EndSub,Anton,64,&H00FFFFFF,&H000000FF,&H00261A17,&H00000000,0,0,0,0,100,100,6,0,3,16,0,5,60,60,0,1
 Style: Badge,Anton,50,&H002A1517,&H000000FF,&H00C9D03F,&H00000000,0,0,0,0,100,100,3,0,3,12,0,7,60,60,80,1
 
 [Events]
@@ -80,7 +84,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     total = sum(durations) + PAD * len(durations)
-    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total)},Badge,,0,0,0,,PART {part_n}")
+    ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total + tail)},Badge,,0,0,0,,PART {part_n}")
+    if tail > 0:  # kapanış kartı
+        big = "SON" if last_part else f"PART {part_n + 1}"
+        small = "ABONE OL, YENİ SERİ GELİYOR" if last_part else "DEVAMI GELİYOR"
+        pop_end = r"{\fscx40\fscy40\t(0,220,\fscx112\fscy112)\t(220,330,\fscx100\fscy100)\frz-4}"
+        ev.append(f"Dialogue: 3,{_ts(total)},{_ts(total + tail)},End,,0,0,0,,{pop_end}{big}")
+        ev.append(f"Dialogue: 3,{_ts(total + 0.25)},{_ts(total + tail)},EndSub,,0,0,0,,{{\\pos(540,1180)\\fad(150,0)}}{small}")
     t = 0.0
     pop = r"{\fscx60\fscy60\t(0,180,\fscx108\fscy108)\t(180,280,\fscx100\fscy100)}"
     for i, (sc, d) in enumerate(zip(scenes, durations)):
@@ -101,7 +111,42 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(head + "\n".join(ev) + "\n")
 
 
-def scene_clip(cfg, layers, dur, out, idx, effect="none", frames=None, punch=False):
+def talk_intervals(wav, win=1 / 15):
+    """Sesin şiddetine göre ağız açık aralıkları (sahne zamanı, saniye). 2 açık / 1 kapalı ritimle çırpar."""
+    import numpy as np
+    with wave.open(wav) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float)
+    hop = max(1, int(sr * win))
+    n = len(x) // hop
+    if n == 0:
+        return []
+    rms = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(axis=1))
+    on = rms > 0.22 * (rms.max() or 1)
+    out, run = [], 0
+    for i, v in enumerate(on):
+        run = run + 1 if v else 0
+        if v and run % 3 != 0:
+            a, b = i * win, (i + 1) * win
+            if out and abs(out[-1][1] - a) < 1e-6:
+                out[-1][1] = b
+            else:
+                out.append([a, b])
+    return out
+
+
+def _dust(path, seed):
+    import cairosvg
+    import random
+    r = random.Random(seed)
+    dots = "".join(f'<circle cx="{r.uniform(0, 1080):.0f}" cy="{r.uniform(0, 2300):.0f}" r="{r.uniform(1.5, 4.8):.1f}" '
+                   f'fill="#fff3d6" opacity="{r.uniform(0.12, 0.45):.2f}"/>' for _ in range(75))
+    cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2300">{dots}</svg>'.encode(),
+                     write_to=path)
+    return path
+
+
+def scene_clip(cfg, layers, dur, out, idx, effect="none", frames=None, punch=False, talk=None, dust=None):
     """layers: {"bg": png, "chars": png|None, "blink": png|None} ya da tek bir görsel yolu."""
     if os.environ.get("REUSE_CLIPS") and os.path.exists(out):
         return
@@ -125,9 +170,21 @@ def scene_clip(cfg, layers, dur, out, idx, effect="none", frames=None, punch=Fal
                    "-loop", "1", "-framerate", str(fps), "-i", layers["blink"]]
         bob = "7*sin(2*PI*t/2.2)"
         blink = f"lt(mod(t+{idx * 0.9:.1f},3.3),0.14)"
-        fc += (f";[bg][1:v]overlay=x=0:y='{bob}':eval=frame[c1]"
-               f";[c1][2:v]overlay=x=0:y='{bob}':eval=frame:enable='{blink}'[c2]")
+        fc += f";[bg][1:v]overlay=x=0:y='{bob}':eval=frame[c1]"
+        last, nxt = "c1", 3
+        if layers.get("talk") and talk:
+            inputs += ["-loop", "1", "-framerate", str(fps), "-i", layers["talk"]]
+            expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in talk[:60])
+            fc += f";[{last}][{nxt}:v]overlay=x=0:y='{bob}':eval=frame:enable='{expr}'[c1t]"
+            last, nxt = "c1t", nxt + 1
+        fc += f";[{last}][2:v]overlay=x=0:y='{bob}':eval=frame:enable='{blink}'[c2]"
         last = "c2"
+    else:
+        nxt = 1
+    if dust:
+        inputs += ["-loop", "1", "-framerate", str(fps), "-i", dust]
+        fc += f";[{last}][{nxt}:v]overlay=x='8*sin(t*0.6)':y='-120-t*24':eval=frame[dd]"
+        last = "dd"
     if effect == "shake":
         fc += (f";[{last}]crop={W - 48}:{H - 48}:'24+if(lt(t,0.6),20*sin(t*95),0)':'24+if(lt(t,0.6),14*cos(t*80),0)',"
                f"scale={W}:{H}[fx]")
@@ -146,23 +203,35 @@ def render(cfg, part, work, out_mp4):
     imgs = part.get("layers") or [os.path.join(work, f"scene_{i:02d}.png") for i in range(len(scenes))]
     wavs = [os.path.join(work, f"scene_{i:02d}.wav") for i in range(len(scenes))]
     durs = [wav_duration(w) for w in wavs]
+    tail = TAIL
 
     clips = []
     fps = cfg["video"]["fps"]
     seg_max = cfg["video"].get("cut_seconds", 3.2)
+    dusts = [_dust(os.path.join(work, f"dust_{k}.png"), k) for k in range(3)]
+    starts, cuts, t_acc = [], [], 0.0
     for i, (variants, d) in enumerate(zip(imgs, durs)):
         if not isinstance(variants, list):
             variants = [variants]
-        total = max(1, round((d + PAD) * fps))
+        starts.append(t_acc)
+        last_scene = i == len(durs) - 1
+        span = d + PAD + (tail if last_scene else 0)
+        total = max(1, round(span * fps))
         k = max(1, math.ceil((d + PAD) / seg_max))
         bounds = [round(total * j / k) for j in range(k + 1)]
+        talk = talk_intervals(wavs[i])
         for j in range(k):
             var = variants[j % len(variants)]
             punch = len(variants) == 1 and j % 2 == 1
+            t0 = bounds[j] / fps
+            local = [(a - t0, b - t0) for a, b in talk if b > t0 and a < bounds[j + 1] / fps]
+            if j > 0:
+                cuts.append(t_acc + t0)
             c = os.path.join(work, f"clip_{i:02d}_{j}.mp4")
             scene_clip(cfg, var, d, c, i + j, scenes[i].get("effect", "none") if j == 0 else "none",
-                       frames=bounds[j + 1] - bounds[j], punch=punch)
+                       frames=bounds[j + 1] - bounds[j], punch=punch, talk=local, dust=dusts[(i + j) % 3])
             clips.append(c)
+        t_acc += total / fps
     lst = os.path.join(work, "clips.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{os.path.abspath(c)}'\n" for c in clips)
@@ -170,19 +239,29 @@ def render(cfg, part, work, out_mp4):
           "-c", "copy", os.path.join(work, "video.mp4")])
 
     voice = os.path.join(work, "voice.wav")
-    _concat_wavs(wavs, voice)
+    _concat_wavs(wavs, voice, tail)
     ass = os.path.join(work, "subs.ass")
-    build_ass(cfg, scenes, durs, part["n"], part.get("hook_caption", ""), ass)
+    build_ass(cfg, scenes, durs, part["n"], part.get("hook_caption", ""), ass, tail,
+              last_part=part.get("last", False))
 
+    from . import sfx
+    sfx_wav, music_wav = os.path.join(work, "sfx.wav"), os.path.join(work, "music.wav")
+    sfx.build_tracks(scenes, starts, durs, cuts, t_acc, sfx_wav, music_wav)
     music = cfg["video"].get("music")
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(work, "video.mp4"), "-i", voice]
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(work, "video.mp4"), "-i", voice, "-i", sfx_wav]
     if music and os.path.exists(music):
         cmd += ["-stream_loop", "-1", "-i", music]
-        af = (f"[1:a]aresample=48000,volume=1.0[v];[2:a]aresample=48000,volume={cfg['video']['music_volume']}[m];"
-              f"[v][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-14:TP=-1.5[a]")
     else:
-        af = "[1:a]aresample=48000,loudnorm=I=-14:TP=-1.5[a]"
-    cmd += ["-filter_complex", f"[0:v]noise=alls=7:allf=t,vignette=angle=PI/5,subtitles={ass}:fontsdir={FONT_DIR}[vv];{af}",
+        cmd += ["-i", music_wav]
+    mv, sv = cfg["video"].get("music_volume", 0.5), cfg["video"].get("sfx_volume", 0.8)
+    af = (f"[1:a]aresample=48000,acompressor=threshold=0.125:ratio=3:attack=5:release=60:makeup=1.6,"
+          f"equalizer=f=170:t=q:w=1:g=2,aecho=0.8:0.6:32|53:0.09|0.05,asplit=2[v][vk];"
+          f"[3:a]aresample=48000,volume={mv}[m];[m][vk]sidechaincompress=threshold=0.015:ratio=6:attack=20:release=400[md];"
+          f"[2:a]aresample=48000,lowpass=f=8500,volume={sv}[s];"
+          f"[v][s][md]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.9,loudnorm=I=-14:TP=-1.5[a]")
+    cmd += ["-filter_complex", f"[0:v]noise=alls=7:allf=t,vignette=angle=PI/5,"
+                              f"drawbox=x=0:y=0:w=iw:h=ih:color=0x0b0a1a@0.6:t=fill:enable='gte(t,{t_acc - tail:.2f})',"
+                              f"subtitles={ass}:fontsdir={FONT_DIR}[vv];{af}",
             "-map", "[vv]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-movflags", "+faststart", out_mp4]

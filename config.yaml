@@ -22,8 +22,9 @@ video:
   height: 1920
   fps: 30
   zoom: 0.10                # sahne boyunca hafif yakınlaşma oranı
-  music: "assets/music.mp3" # varsa arka plan müziği (yoksa atlanır)
-  music_volume: 0.12
+  music: "assets/music.mp3" # kendi müziğin varsa buraya koy; yoksa gizemli fon müziği kodla üretilir
+  music_volume: 0.5         # fon müziği seviyesi (anlatım sırasında ayrıca otomatik kısılır)
+  sfx_volume: 0.8           # ses efektleri seviyesi
   caption_colors: ["&H0047B5FF", "&H006B6BFF", "&H00C9D03F"]  # yazı bandı renkleri (ASS BGR): kehribar, mercan, turkuaz
 
 qa:
