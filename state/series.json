@@ -1,0 +1,76 @@
+{
+  "bible": {
+    "series_title": "03:17 Mesajları",
+    "logline": "16 yaşındaki Arda, her gece 03:17'de kendi numarasından geleceği haber veren gizemli mesajlar almaya başlar ve arkadaşlarıyla birlikte şehrin ve kendi gerçekliğinin altındaki büyük sırrı çözmeye çalışır.",
+    "characters": [
+      {
+        "name": "Arda",
+        "role": "Mesajları alan ve gizemi çözmeye çalışan liseli genç",
+        "skin": "light",
+        "hair_style": "spiky",
+        "hair_color": "brown",
+        "top_color": "navy",
+        "accessory": "none"
+      },
+      {
+        "name": "Zeynep",
+        "role": "Arda'nın teknoloji meraklısı en yakın arkadaşı",
+        "skin": "tan",
+        "hair_style": "curly",
+        "hair_color": "black",
+        "top_color": "yellow",
+        "accessory": "glasses"
+      },
+      {
+        "name": "Kaan",
+        "role": "Gizemli geçmişi olan şüpheli sınıf arkadaşı",
+        "skin": "medium",
+        "hair_style": "cap",
+        "hair_color": "blonde",
+        "top_color": "red",
+        "accessory": "headphones"
+      }
+    ],
+    "arc": [
+      "Arda 03:17'de kendi numarasından 'Yarın merdivenlerden inme' mesajı alır ve ertesi gün okul merdivenleri çöker; peki bu mesajı ona kim gönderdi?",
+      "Arda durumu Zeynep'e anlatır ve 03:17'de ikinci mesaj gelir: 'Kütüphanedeki 404 numaralı dolabı aç'; dolabın içinde ne bulacaklar?",
+      "Dolapta Arda'nın çocukluk fotoğrafı ve arkasında 03:17 yazar ama Arda o günü hatırlamıyordur; bu fotoğraf nerede çekildi?",
+      "Üçüncü mesaj Arda'yı uyarır: 'Kaan'a güvenme, çantasındaki siyah kutuyu kontrol et'; Arda Kaan'ın çantasını gizlice açabilecek mi?",
+      "Kaan'ın çantasında Arda'nın telefonunun birebir kopyası bulunur; Kaan Arda'yı takip mi ediyor?",
+      "Kaan yakalandığını anlayıp kaçar ve yeni bir mesaj gelir: 'Eski saat kulesine tek başına gel'; Arda tehlikeli kuleye gitmeli mi?",
+      "Saat kulesinde 03:17'de durmuş dev bir saat ve yerde eski bir günlük bulunur; bu günlüğü kim yazdı?",
+      "Günlükte Arda'nın el yazısıyla geleceğe dair tarihler yazılıdır ama Arda bunu yazmadığına emindir; el yazısını kim taklit etti?",
+      "Mesaj gelir: 'Müdürün odasındaki gizli kasayı aç, Zeynep büyük tehlikede'; Arda Zeynep'i kurtarabilecek mi?",
+      "Müdürün kasasından mesajları yollayan verici ve Zeynep'in ses kayıtları çıkar; mesajları başından beri Zeynep mi yolluyordu?",
+      "Zeynep bunu okul projesi için yaptığını iddia eder ama yeni mesaj gelir: 'Zeynep de kandırıldı, asıl tehlike telsiz kulesinde'; Zeynep doğruyu mu söylüyor?",
+      "Telsiz kulesine giderler ve 03:17 frekansında garip bir radyo yayını bulurlar; yayındaki ses kime ait?",
+      "Radyo yayınından Arda'nın kendi sesi yükselir ve gelecekteki bir felaketi haber verir; gelecekten gelen Arda geçmişe mesaj mı atıyor?",
+      "Mesaj gelir: 'Kuledeki ana şalteri 3 dakika içinde indirmezseniz tüm şehrin elektriği kesilecek'; zamanında yetişebilecekler mi?",
+      "Şalteri indirmeye çalışırlarken Kaan aniden ortaya çıkar ve onları durdurmak ister; Kaan neyi gizlemeye çalışıyor?",
+      "Kaan bu mesajların bir yapay zeka deneyi olduğunu ve durdurulmazsa şehrin dijital ağının çökeceğini söyler; Kaan haklı mı?",
+      "Yeni bir mesaj ekranı kaplar: 'Kaan yalan söylüyor, okul altındaki B-12 laboratuvarına inin'; B-12 laboratuvarı nerede?",
+      "Okulun altındaki gizli tünelden B-12 laboratuvarına ulaşırlar; burada onları nasıl bir sürpriz bekliyor?",
+      "Laboratuvarda dev bir frekans simülatörü ve Arda'nın 10 yıl sonraki fotoğrafları bulunur; bu deney ne zaman başladı?",
+      "Simülatör verileri incelendiğinde mesajların gelecekten değil paralel bir simülasyon dünyasındaki Arda'dan geldiği anlaşılır; yaşadıkları dünya gerçek mi?",
+      "Diğer dünyanın Arda'sı mesaj atar: 'Dünyanız kapatılmak üzere, ana sunucuyu sıfırlayın'; sıfırlama butonu nerede?",
+      "Ana sunucu okulun gizli deposundadır ama erişim şifresi Arda'nın unuttuğu çocukluk anısındadır; Arda anısını hatırlayabilecek mi?",
+      "Zeynep ve Kaan Arda'ya anısını hatırlatmak için eski fotoğrafları inceler ve fotoğraftaki gizemli sembolü fark ederler; sembol ne anlama geliyor?",
+      "Sembol 03:17'yi gösteren özel bir anahtarlıkla eşleşir; bu anahtarlık kimin elinde?",
+      "Mesaj gelir: 'Anahtarlık Kaan'ın boynundaki kolyenin içinde gizli'; Kaan kolyeyi Arda'ya verecek mi?",
+      "Kaan kolyeyi verir ve içinden çıkan çip sunucu şifresini çözer; şifre girilince ne değişecek?",
+      "Sunucu odasının kapıları kilitlenir ve ekranda 03:17 dakikalık bir geri sayım başlar; içeride mahsur mu kaldılar?",
+      "Zeynep son anda kapıyı hackler ama telefon ekranında son mesaj belirir: 'İçeri giren Arda ile dışarı çıkan aynı olmayacak'; bu ne demek?",
+      "Arda arkadaşlarını korumak için sunucu odasına tek başına girer ve sıfırlama düğmesine basar; dünya sıfırlanacak mı?",
+      "Arda yatağında uyanır ve saat 03:16'dır, her şeyin kabus olduğunu düşünürken 03:17'de mesaj gelir: 'Tebrikler Seviye 1 bitti, Seviye 2 başlıyor'; Arda simülasyondan hiç çıkabildi mi?"
+    ]
+  },
+  "next_part": 2,
+  "parts": [
+    {
+      "n": 1,
+      "summary": "Arda gece 03:17'de kendi numarasından gelen bir uyarı mesajıyla okulda çöken merdivenlerden kurtulur ve gizemin peşine düşer.",
+      "title": "Kendi Numaramdan Gelen Gizemli Mesaj | 03:17 Mesajları Part 1",
+      "youtube_id": "MGlCcEmPa5E"
+    }
+  ]
+}
