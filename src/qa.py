@@ -1,6 +1,7 @@
 """Yükleme öncesi kalite kontrolü: videonun sesi yazıya dökülür ve senaryoyla karşılaştırılır."""
 import base64
 import difflib
+import json
 import re
 import subprocess
 
@@ -19,8 +20,23 @@ def transcribe(cfg, media, tmp_mp3):
         b = base64.b64encode(f.read()).decode()
     r = gemini._call(cfg["models"]["text"], {"contents": [{"parts": [
         {"inlineData": {"mimeType": "audio/mp3", "data": b}},
-        {"text": "Bu Türkçe ses kaydında söylenenleri kelimesi kelimesine yaz. Sadece metni yaz."}]}]})
-    return "".join(p.get("text", "") for p in gemini._parts(r))
+        {"text": "Bu Türkçe ses kaydında söylenenleri kelimesi kelimesine yaz. "
+                 "Açıklama, giriş cümlesi veya yorum ekleme; sadece duyulan konuşmayı yaz."}]}],
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": {
+            "type": "OBJECT", "properties": {"transcript": {"type": "STRING"}}, "required": ["transcript"]}}})
+    raw = "".join(p.get("text", "") for p in gemini._parts(r))
+    try:
+        return json.loads(raw)["transcript"]
+    except (ValueError, KeyError, TypeError):
+        return raw
+
+
+# Yazıya döken modelin kendi eklediği giriş/kapanış cümleleri (seslendirmede yok)
+CHATTER = ("metin", "kayıt", "kaydında", "kaydındaki", "şekildedir", "şöyledir", "tabii", "işte", "transkript")
+
+
+def _is_chatter(words):
+    return any(w in CHATTER for w in words)
 
 
 def check(cfg, part, mp4, work):
@@ -29,7 +45,15 @@ def check(cfg, part, mp4, work):
     heard = transcribe(cfg, mp4, f"{work}/qa.mp3")
     a, b = _norm(script), _norm(heard)
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    extra = [" ".join(b[j1:j2]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op in ("insert", "replace") and j2 - j1 >= 4]
+    ops = sm.get_opcodes()
+    extra = []
+    for k, (op, i1, i2, j1, j2) in enumerate(ops):
+        if op not in ("insert", "replace") or j2 - j1 < 4:
+            continue
+        # baştaki/sondaki "Tabii, kayıttaki metin şöyledir" tarzı model yorumunu sayma
+        if (k == 0 or k == len(ops) - 1) and _is_chatter(b[j1:j2]):
+            continue
+        extra.append(" ".join(b[j1:j2]))
     ratio = sm.ratio()
     ok = ratio >= cfg.get("qa", {}).get("min_similarity", 0.85) and not extra
     with open(f"{work}/qa.txt", "w", encoding="utf-8") as f:
