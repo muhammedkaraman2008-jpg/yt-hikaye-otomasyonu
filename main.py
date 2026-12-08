@@ -1,0 +1,99 @@
+"""Bir sonraki partı üret (ve isteğe bağlı yükle).
+
+Kullanım:
+  python main.py                 # yeni part üret + yükle (config'te upload: true ise)
+  python main.py --no-upload     # sadece mp4 üret
+  python main.py --demo          # API kullanmadan, kurgu motorunu test görselleriyle dener
+"""
+import argparse
+import json
+import os
+import shutil
+import sys
+
+import yaml
+
+from src import gemini, render, story, visuals
+
+
+def load_cfg():
+    with open("config.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    cfg["style"] = " ".join(cfg["style"].split())
+    return cfg
+
+
+def produce(cfg, upload):
+    state = story.load_state() or story.new_series(cfg)
+    if state["next_part"] > cfg["series"]["total_parts"]:
+        print("Seri bitti, yeni seri başlatılıyor.")
+        os.makedirs("state/archive", exist_ok=True)
+        shutil.move(story.STATE, f"state/archive/series_{len(os.listdir('state/archive')) + 1}.json")
+        shutil.rmtree(visuals.CHAR_DIR, ignore_errors=True)
+        state = story.new_series(cfg)
+
+    bible = state["bible"]
+    print(f"Seri: {bible['series_title']}  |  Part {state['next_part']}")
+    part = story.write_part(cfg, state)
+    n = part["n"]
+    work = f"output/part_{n:03d}"
+    os.makedirs(work, exist_ok=True)
+    with open(f"{work}/script.json", "w", encoding="utf-8") as f:
+        json.dump(part, f, ensure_ascii=False, indent=2)
+
+    chars = visuals.ensure_characters(cfg, bible)
+    for i, sc in enumerate(part["scenes"]):
+        print(f"  sahne {i + 1}/{len(part['scenes'])}")
+        visuals.scene_image(cfg, sc, chars, f"{work}/scene_{i:02d}.png")
+        gemini.tts(cfg["models"]["tts"], f"{cfg['voice']['direction']} {sc['narration']}",
+                   cfg["voice"]["name"], f"{work}/scene_{i:02d}.wav")
+
+    mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
+    print("Video hazır:", mp4)
+
+    if upload and cfg["youtube"]["upload"]:
+        from src import youtube
+        vid = youtube.upload(cfg, mp4, part["yt_title"], part["yt_description"], part["yt_tags"])
+        print("Yüklendi: https://youtube.com/shorts/" + vid)
+        part["youtube_id"] = vid
+
+    state["parts"].append({"n": n, "summary": part["summary"], "title": part["yt_title"],
+                           "youtube_id": part.get("youtube_id")})
+    state["next_part"] = n + 1
+    story.save_state(state)
+
+
+def demo(cfg):
+    """API'siz kurgu testi: düz renkli görseller + sessiz ses ile sadece montajı dener."""
+    import subprocess
+    import wave
+    work = "output/demo"
+    os.makedirs(work, exist_ok=True)
+    part = {"n": 1, "hook_caption": "Kapı neden açıktı?", "scenes": []}
+    texts = [("Gece yarısı eve döndüğümde kapı aralıktı.", "kapı aralık"),
+             ("Içeri girdim, ışıklar yanıyordu ama kimse yoktu.", "kimse yok"),
+             ("Mutfak masasında bana yazılmış bir not duruyordu.", "gizemli not"),
+             ("Notta tek bir cümle vardı: Sakın arkana bakma. Part 2 geliyor!", "arkana bakma")]
+    colors = ["0x5B4B8A", "0xE8DCC8", "0xF2C14E", "0x2E294E"]
+    for i, (nar, cap) in enumerate(texts):
+        part["scenes"].append({"narration": nar, "caption": cap, "characters": [], "image_prompt_en": ""})
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        f"color=c={colors[i]}:s=1080x1920,drawgrid=w=120:h=120:t=2:c=white@0.3",
+                        "-frames:v", "1", f"{work}/scene_{i:02d}.png"], check=True)
+        with wave.open(f"{work}/scene_{i:02d}.wav", "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)
+            w.writeframes(b"\x00\x00" * int(24000 * (1.5 + len(nar) / 25)))
+    print("Demo:", render.render(cfg, part, work, f"{work}/demo.mp4"))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--demo", action="store_true")
+    a = ap.parse_args()
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    cfg = load_cfg()
+    if a.demo:
+        demo(cfg)
+    else:
+        produce(cfg, upload=not a.no_upload)

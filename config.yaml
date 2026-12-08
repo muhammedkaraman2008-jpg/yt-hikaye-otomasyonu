@@ -1,0 +1,39 @@
+# ---- Kanal / seri ayarları ----
+series:
+  # Hikâyenin türü ve ana fikri. Boş bırakılırsa ilk çalıştırmada yapay zeka kendisi bir seri kurgular.
+  genre: "gizem / dram"
+  premise: ""
+  language: "Türkçe"
+  part_seconds: 50          # her partın hedef uzunluğu (Shorts: 60 sn altı)
+  scenes_per_part: 8        # part başına sahne sayısı
+  total_parts: 30           # seri kaç partta bitsin (sonra yeni seri başlar)
+
+# Her sahnede aynı görünmesi gereken çizim stili
+style: >
+  Flat 2D cartoon illustration, thick clean dark outlines, simple rounded shapes,
+  soft muted colors, cozy minimal backgrounds, no text, no letters, no watermark,
+  vertical 9:16 composition, character centered in lower two-thirds.
+
+models:
+  text: "gemini-2.5-flash"
+  image: "gemini-2.5-flash-image"
+  tts: "gemini-2.5-flash-preview-tts"
+
+voice:
+  name: "Charon"            # Gemini TTS sesi (Charon, Kore, Puck, Fenrir, Orus ...)
+  direction: "Merak uyandıran, sıcak, hikâye anlatır gibi, akıcı ve biraz hızlı bir tonla oku:"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  zoom: 0.10                # sahne boyunca hafif yakınlaşma oranı
+  music: "assets/music.mp3" # varsa arka plan müziği (yoksa atlanır)
+  music_volume: 0.12
+  caption_colors: ["&H0000E5FF", "&H0036E06B"]  # ASS BGR: sarı, yeşil (sırayla)
+
+youtube:
+  privacy: "public"         # public | unlisted | private
+  category_id: "24"         # 24 = Entertainment
+  made_for_kids: false
+  upload: true

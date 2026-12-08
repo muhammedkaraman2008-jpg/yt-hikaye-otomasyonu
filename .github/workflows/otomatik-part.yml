@@ -1,0 +1,48 @@
+name: Otomatik part üret ve yükle
+
+on:
+  schedule:
+    # Her gün 16:17 ve 20:17 (Türkiye saati) = 13:17 ve 17:17 UTC
+    - cron: "17 13 * * *"
+    - cron: "17 17 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: otomatik-part
+  cancel-in-progress: false
+
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Part üret ve yükle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python main.py
+      - name: Video dosyasını sakla (7 gün)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-video
+          path: output/**/part_*.mp4
+          retention-days: 7
+      - name: Seri hafızasını kaydet
+        run: |
+          git config user.name "yt-bot"
+          git config user.email "yt-bot@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet || git commit -m "Seri durumu güncellendi"
+          git push
