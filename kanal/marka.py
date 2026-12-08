@@ -47,7 +47,7 @@ def banner():
          f'<g transform="rotate(-2 {cx} 640)"><rect x="{cx - 690}" y="530" width="1380" height="230" rx="18" fill="{C.AMBER}"/>',
          C._text(cx, 715, "SIRADAKİ PART", 190, fill=C.EYE, font="Anton", weight="normal"), '</g>',
          f'<rect x="{cx - 560}" y="800" width="1120" height="86" rx="43" fill="{C.CORAL}"/>',
-         C._text(cx, 862, "Her gün 3 part • 12:17 · 16:17 · 20:17", 54, fill="#ffffff"),
+         C._text(cx, 862, "Her gün 3 part • 12:00 · 16:00 · 20:00", 54, fill="#ffffff"),
          C._text(cx, 960, "Part part gizem ve gerilim hikâyeleri", 46, fill="#fff6dc", weight="normal")]
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{"".join(s)}</svg>'
     cairosvg.svg2png(bytestring=svg.encode(), write_to=f"{OUT}/banner.png", output_width=W, output_height=H)

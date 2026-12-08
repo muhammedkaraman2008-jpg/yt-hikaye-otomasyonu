@@ -1,4 +1,5 @@
 """YouTube Data API v3 ile video yükleme (OAuth refresh token)."""
+import datetime as dt
 import json
 import os
 
@@ -16,15 +17,37 @@ def _access_token():
     return r.json()["access_token"]
 
 
+TR = dt.timezone(dt.timedelta(hours=3))  # Türkiye: yaz saati yok, hep UTC+3
+
+
+def next_slot(hours, now=None, margin_min=10):
+    """Şu andan en az margin_min dakika sonraki ilk tam yayın saati (Türkiye saatiyle)."""
+    now = now or dt.datetime.now(TR)
+    for d in range(3):
+        day = (now + dt.timedelta(days=d)).date()
+        for h in sorted(hours):
+            t = dt.datetime(day.year, day.month, day.day, h, 0, tzinfo=TR)
+            if t >= now + dt.timedelta(minutes=margin_min):
+                return t
+    raise RuntimeError("yayın saati bulunamadı")
+
+
 def upload(cfg, mp4, title, description, tags):
     yt = cfg["youtube"]
     token = _access_token()
+    status = {"privacyStatus": yt["privacy"], "selfDeclaredMadeForKids": yt["made_for_kids"]}
+    hours = yt.get("publish_hours_tr")
+    if yt["privacy"] == "public" and hours:
+        # Video gizli yüklenir, YouTube onu tam saatte kendisi herkese açar
+        slot = next_slot(hours)
+        status["privacyStatus"] = "private"
+        status["publishAt"] = slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        print("Yayın saati:", slot.strftime("%d.%m %H:%M"), "(TR)")
     meta = {
         "snippet": {"title": title[:100], "description": description[:4900],
                     "tags": tags[:30], "categoryId": yt["category_id"],
                     "defaultLanguage": "tr", "defaultAudioLanguage": "tr"},
-        "status": {"privacyStatus": yt["privacy"],
-                   "selfDeclaredMadeForKids": yt["made_for_kids"]},
+        "status": status,
     }
     size = os.path.getsize(mp4)
     init = requests.post(

@@ -20,7 +20,7 @@ Part part ilerleyen, 2D çizgi film tarzında Türkçe hikâye Shorts'ları üre
    çıkan `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` değerlerini GitHub Secrets'a ekle.
 3. (İsteğe bağlı) telifsiz bir müziği `assets/music.mp3` olarak ekle.
 4. GitHub → Actions → "Otomatik part üret ve yükle" → **Run workflow** ile ilk denemeyi yap.
-   Sonrasında her gün 12:17, 16:17 ve 20:17'de (TR) kendisi çalışır.
+   Sonrasında her gün kendisi çalışır; videolar 12:00, 16:00 ve 20:00'de (TR) yayına girer.
 
 ## Ayarlar
 `config.yaml`: tür, ana fikir, part süresi, sahne sayısı, ses, stil, gizlilik (ilk denemelerde `unlisted` önerilir).
