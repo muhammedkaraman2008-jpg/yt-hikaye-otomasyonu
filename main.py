@@ -30,13 +30,20 @@ def produce(cfg, upload):
         want = cfg["youtube"].get("channel_id")
         if want:
             ch = youtube.my_channel(tok)
+            bad = None
             if ch is None:
-                raise SystemExit("DURDU: Token hangi kanala ait doğrulanamıyor (izin eksik). Yanlış kanala yüklememek için "
-                                 "yükleme yapılmadı. Yeni token alırken 'youtube' iznini de ver ve Sıradaki Part kanalını seç.")
-            if ch[0] != want:
-                raise SystemExit(f"DURDU: Token '{ch[1]}' ({ch[0]}) kanalına ait, beklenen {want}. "
-                                 "Yeni token alırken hesap seçiminde Sıradaki Part kanalını seç.")
-            print(f"Kanal: {ch[1]} ✓")
+                bad = "token'ın kanalı doğrulanamıyor (izin eksik)"
+            elif ch[0] != want:
+                bad = f"token '{ch[1]}' kanalına ait, Sıradaki Part'a değil"
+            if bad:
+                # Yanlış kanala yüklemek yerine video yine üretilir; elle paylaşılır
+                print(f"UYARI: {bad}. Video üretilecek ama YÜKLENMEYECEK (bilgiler.txt ile elle paylaş).")
+                if os.environ.get("ONLY_CHECK"):
+                    raise SystemExit("Kontrol: token yanlış kanala ait / doğrulanamadı.")
+                upload = False
+            else:
+                print(f"Kanal: {ch[1]} ✓")
+    if upload and cfg["youtube"]["upload"]:
         print("YouTube izni: tamam" + (" (oynatma listesi izni de var)" if youtube.can_manage(tok)
                                        else " (sadece yükleme; oynatma listesi atlanacak)"))
         if os.environ.get("ONLY_CHECK"):
@@ -115,13 +122,19 @@ def produce(cfg, upload):
         want = cfg["youtube"].get("channel_id")
         if want:
             ch = youtube.my_channel(tok)
+            bad = None
             if ch is None:
-                raise SystemExit("DURDU: Token hangi kanala ait doğrulanamıyor (izin eksik). Yanlış kanala yüklememek için "
-                                 "yükleme yapılmadı. Yeni token alırken 'youtube' iznini de ver ve Sıradaki Part kanalını seç.")
-            if ch[0] != want:
-                raise SystemExit(f"DURDU: Token '{ch[1]}' ({ch[0]}) kanalına ait, beklenen {want}. "
-                                 "Yeni token alırken hesap seçiminde Sıradaki Part kanalını seç.")
-            print(f"Kanal: {ch[1]} ✓")
+                bad = "token'ın kanalı doğrulanamıyor (izin eksik)"
+            elif ch[0] != want:
+                bad = f"token '{ch[1]}' kanalına ait, Sıradaki Part'a değil"
+            if bad:
+                # Yanlış kanala yüklemek yerine video yine üretilir; elle paylaşılır
+                print(f"UYARI: {bad}. Video üretilecek ama YÜKLENMEYECEK (bilgiler.txt ile elle paylaş).")
+                if os.environ.get("ONLY_CHECK"):
+                    raise SystemExit("Kontrol: token yanlış kanala ait / doğrulanamadı.")
+                upload = False
+            else:
+                print(f"Kanal: {ch[1]} ✓")
         manage = youtube.can_manage(tok)
         if manage and not state.get("playlist_id"):
             try:  # serinin oynatma listesi: bir kez oluşturulur, eski partlar da eklenir
