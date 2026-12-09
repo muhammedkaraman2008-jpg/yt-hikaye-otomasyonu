@@ -125,16 +125,19 @@ PART {n}/{s['total_parts']} senaryosunu yaz. Bu partta olacak: {beat}
 KURALLAR
 - {s['language']}, toplam anlatım ~{words} kelime, tam {s['scenes_per_part']} sahne. Sahne başına 1-2 kısa cümle.
 - Anlatım: ana karakterin ağzından, birinci tekil şahıs, konuşur gibi, kısa ve vurucu.
-- SAHNE 1 = HOOK: ilk cümle tek başına izleyiciyi durdurmalı (şaşırtıcı bir iddia, garip bir olay ya da soru).
-  {'Part 1 ise direkt olayın en garip anıyla başla.' if n == 1 else 'Önceki partın cliffhangerını tek cümlede hatırlatıp hemen devam et.'}
+- SAHNE 1 = HOOK (EN ÖNEMLİ KURAL): izleyicilerin çoğu ilk 2 saniyede kaydırıp geçiyor.
+  İlk cümle EN FAZLA 8 KELİME, olayın tam ortasından, şok edici ya da garip bir anla başlasın
+  (ör. "Telefonum yine 03:17'de titredi." / "Mesajda adım yazıyordu."). Giriş, selam, açıklama, özet YOK.
+  {'Part 1 ise direkt olayın en garip anıyla başla.' if n == 1 else 'Önceki partı ÖZETLEME; hook cümlesi cliffhangerın devamındaki ilk şok an olsun, gerekli bağlamı 2. cümleye sıkıştır.'}
+- Tempo hızlı: dolgu cümlesi yok, her cümle yeni bilgi versin.
 - Ortada en az bir yeni ipucu ve bir "ters köşe" cümlesi olsun.
 - SON SAHNE: {'seriyi bağla, son büyük sırrı aç, kanala abone olmaya çağır.' if last else f'cümle yarıda kesilir gibi güçlü bir cliffhanger, ardından "Part {n + 1} geliyor." de.'}
 - "caption": sahnenin ekranda çıkacak 2-4 kelimelik vurucu yazısı (anlatımı tekrar etme, özetle).
-- Görsel seçimler: karakter isimleri sadece yukarıdaki listeden. 8 sahnede en az 2 "object" sahnesi
+- Görsel seçimler: karakter isimleri sadece yukarıdaki listeden. En az 2 "object" sahnesi
   (telefon mesajı, saat, not, kapı, foto, asansör düğmeleri, soru işareti) ve en az 1 "closeup" olsun.
   Duyguyu anlatımla uyumlu seç. Gece geçen sahnelerde night=true.
   Object sahnesinde characters boş dizi olsun. object kullanılmayan sahnede object.type="none".
-- "hook_caption": ilk saniyede çıkacak 2-4 kelimelik merak yazısı.
+- "hook_caption": ilk saniyede çıkacak 2-4 kelimelik ŞOK/merak yazısı (ör. "KENDİ NUMARAMDAN MESAJ").
 - "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.
 - "yt_description": izleyiciyi yakalayan 2 cümlelik merak açıklaması (spoiler verme, hashtag ve link yazma).
 - "yt_tags": bu partın konusuna özel 8-12 Türkçe arama kelimesi (ör. "gizemli mesaj", "okul hikayesi"); tekrar etme.

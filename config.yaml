@@ -4,8 +4,8 @@ series:
   genre: "gizem / gerilim (aile dostu)"
   premise: "16 yaşındaki bir genç, her gece saat 03:17de telefonuna KENDİ numarasından, geleceği bilen mesajlar alıyor. İlk mesaj: Yarın okulda yangın alarmı çalacak, sakın merdivenlerden inme. Mesajlar giderek daha tehlikeli oluyor. Mesajları kim gönderiyor?"
   language: "Türkçe"
-  part_seconds: 50          # her partın hedef uzunluğu (Shorts: 60 sn altı)
-  scenes_per_part: 8        # part başına sahne sayısı
+  part_seconds: 38          # her partın hedef uzunluğu (kısa = daha çok sonuna kadar izlenir)
+  scenes_per_part: 6        # part başına sahne sayısı
   total_parts: 30           # seri kaç partta bitsin (sonra yeni seri başlar)
 
 models:
@@ -15,7 +15,7 @@ models:
 
 voice:
   name: "Fenrir"            # Gemini TTS sesi (Fenrir, Charon, Kore, Puck, Orus ...)
-  syllables_per_sec: 5.0    # konuşma hızı hedefi (Türkçe doğal ~5; Shorts için 5-5.8 iyi)
+  syllables_per_sec: 5.4    # konuşma hızı hedefi (Türkçe doğal ~5; Shorts için 5-5.8 iyi)
 
 video:
   width: 1080

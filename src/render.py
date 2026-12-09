@@ -95,13 +95,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     total = sum(durations) + PAD * len(durations)
     badge = f"{_esc(_upper_tr(series))} · PART {part_n}" if series else f"PART {part_n}"
     ev.append(f"Dialogue: 2,{_ts(0)},{_ts(total + tail)},Badge,,0,0,0,,{badge}")
-    # Kapak: ilk 1,5 sn büyük seri adı + PART numarası (Shorts kapağı bu karelerden seçilir)
-    cover_end = 1.5
+    # Kapak: ilk 0,7 sn (uzun kapak izleyiciyi kaydırtıyordu) büyük seri adı + PART numarası (Shorts kapağı bu karelerden seçilir)
+    cover_end = 0.7
     if series:
         ev.append(f"Dialogue: 4,{_ts(0)},{_ts(cover_end)},CoverT,,0,0,0,,"
-                  f"{{\\pos(540,1060)\\frz-3\\fad(0,250)}}{_esc(_upper_tr(series))}")
+                  f"{{\\pos(540,1060)\\frz-3\\fad(0,150)}}{_esc(_upper_tr(series))}")
     ev.append(f"Dialogue: 4,{_ts(0)},{_ts(cover_end)},CoverP,,0,0,0,,"
-              f"{{\\pos(540,1290)\\frz2\\fad(0,250)}}PART {part_n}")
+              f"{{\\pos(540,1290)\\frz2\\fad(0,150)}}PART {part_n}")
     if cta_at is not None:  # orta hatırlatma
         pop_cta = r"{\pos(540,600)\fscx30\fscy30\t(0,200,\fscx112\fscy112)\t(200,300,\fscx100\fscy100)\frz-2\fad(0,200)}"
         ev.append(f"Dialogue: 4,{_ts(cta_at)},{_ts(cta_at + 2.6)},Cta,,0,0,0,,{pop_cta}ABONE OL")
