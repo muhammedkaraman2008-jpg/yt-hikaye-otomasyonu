@@ -13,7 +13,7 @@ import sys
 
 import yaml
 
-from src import cartoon, gemini, render, story
+from src import cartoon, gemini, meta, render, story
 
 
 def load_cfg():
@@ -117,7 +117,6 @@ def produce(cfg, upload):
 
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
-        from src import meta
         tok = youtube._access_token()
         want = cfg["youtube"].get("channel_id")
         if want:
