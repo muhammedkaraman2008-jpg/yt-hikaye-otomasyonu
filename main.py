@@ -102,6 +102,12 @@ def produce(cfg, upload):
     if not ok:
         raise SystemExit("Kalite kontrolü geçilemedi; video YÜKLENMEDİ. Ayrıntı: " + f"{work}/qa.txt")
 
+    # Elle paylaşım için başlık / açıklama / etiketler videonun yanına yazılır
+    desc, tags = meta.build(cfg, state, part, n)
+    with open(f"{work}/bilgiler.txt", "w", encoding="utf-8") as f:
+        f.write(f"BAŞLIK:\n{part['yt_title']}\n\nAÇIKLAMA:\n{desc}\n\nETİKETLER:\n{', '.join(tags)}\n")
+    print(f"Paylaşım bilgileri: {work}/bilgiler.txt")
+
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
         from src import meta
