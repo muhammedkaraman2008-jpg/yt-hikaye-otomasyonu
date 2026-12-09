@@ -49,6 +49,11 @@ jobs:
             output/**/part_*.mp4
             output/**/bilgiler.txt
           retention-days: 7
+      - name: Telefondan indirme paketi (Releases)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/yayin_paketi.sh || echo "paket oluşturulamadı"
       - name: Seri hafızasını kaydet
         run: |
           git config user.name "yt-bot"
