@@ -110,7 +110,9 @@ def produce(cfg, upload):
             except Exception as e:  # liste olmasa da video yüklensin
                 print("Oynatma listesi oluşturulamadı:", str(e)[:200])
         desc, tags = meta.build(cfg, state, part, n)
-        vid = youtube.upload(cfg, mp4, part["yt_title"], desc, tags)
+        vid, slot = youtube.upload(cfg, mp4, part["yt_title"], desc, tags, after=state.get("last_publish_at"))
+        if slot:
+            state["last_publish_at"] = slot
         print("Yüklendi: https://youtube.com/shorts/" + vid)
         part["youtube_id"] = vid
         if manage and state.get("playlist_id"):

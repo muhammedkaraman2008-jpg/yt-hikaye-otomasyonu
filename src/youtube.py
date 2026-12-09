@@ -20,26 +20,28 @@ def _access_token():
 TR = dt.timezone(dt.timedelta(hours=3))  # Türkiye: yaz saati yok, hep UTC+3
 
 
-def next_slot(hours, now=None, margin_min=10):
-    """Şu andan en az margin_min dakika sonraki ilk tam yayın saati (Türkiye saatiyle)."""
+def next_slot(hours, now=None, margin_min=10, after=None):
+    """Şu andan en az margin_min dakika sonraki ilk tam yayın saati (Türkiye saatiyle).
+    after: önceki partın yayın saati; aynı saate iki part düşmesin diye ondan sonrası seçilir."""
     now = now or dt.datetime.now(TR)
-    for d in range(3):
+    for d in range(5):
         day = (now + dt.timedelta(days=d)).date()
         for h in sorted(hours):
             t = dt.datetime(day.year, day.month, day.day, h, 0, tzinfo=TR)
-            if t >= now + dt.timedelta(minutes=margin_min):
+            if t >= now + dt.timedelta(minutes=margin_min) and (after is None or t > after):
                 return t
     raise RuntimeError("yayın saati bulunamadı")
 
 
-def upload(cfg, mp4, title, description, tags):
+def upload(cfg, mp4, title, description, tags, after=None):
     yt = cfg["youtube"]
     token = _access_token()
     status = {"privacyStatus": yt["privacy"], "selfDeclaredMadeForKids": yt["made_for_kids"]}
     hours = yt.get("publish_hours_tr")
     if yt["privacy"] == "public" and hours:
         # Video gizli yüklenir, YouTube onu tam saatte kendisi herkese açar
-        slot = next_slot(hours)
+        prev = dt.datetime.fromisoformat(after) if after else None
+        slot = next_slot(hours, after=prev)
         status["privacyStatus"] = "private"
         status["publishAt"] = slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         print("Yayın saati:", slot.strftime("%d.%m %H:%M"), "(TR)")
@@ -60,7 +62,7 @@ def upload(cfg, mp4, title, description, tags):
         r = requests.put(init.headers["Location"], data=f, timeout=1800,
                          headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"})
     r.raise_for_status()
-    return r.json()["id"]
+    return r.json()["id"], (slot.isoformat() if status.get("publishAt") else None)
 
 
 # ---------------------------------------------------------------- oynatma listesi
@@ -85,7 +87,7 @@ def ensure_playlist(token, title, description):
                                         "defaultLanguage": "tr"},
                             "status": {"privacyStatus": "public"}}, timeout=60)
     r.raise_for_status()
-    return r.json()["id"]
+    return r.json()["id"], (slot.isoformat() if status.get("publishAt") else None)
 
 
 def add_to_playlist(token, playlist_id, video_id):
