@@ -75,6 +75,17 @@ def scopes(token):
     return r.json().get("scope", "").split() if r.ok else []
 
 
+def my_channel(token):
+    """Token'ın ait olduğu kanal (id, ad). 'youtube' veya 'youtube.readonly' izni yoksa None."""
+    r = requests.get(f"{API}/channels", params={"part": "snippet", "mine": "true"},
+                     headers={"Authorization": f"Bearer {token}"}, timeout=30)
+    if r.status_code == 403:
+        return None
+    r.raise_for_status()
+    items = r.json().get("items", [])
+    return (items[0]["id"], items[0]["snippet"]["title"]) if items else ("", "(kanal yok)")
+
+
 def can_manage(token):
     return any(s.endswith("/auth/youtube") or s.endswith("/auth/youtube.force-ssl") for s in scopes(token))
 

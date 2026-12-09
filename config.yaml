@@ -32,6 +32,7 @@ qa:
 
 youtube:
   channel_name: "Sıradaki Part"
+  channel_id: "UCupjCs-L_tAbyYALZ9yYM4A"   # videolar SADECE bu kanala yüklenir; token başka kanala aitse dur
   privacy: "public"         # public: videolar publish_hours_tr saatlerinde yayına girer
   publish_hours_tr: [12, 16, 20]   # "public" iken videolar tam bu saatlerde yayına girer
   category_id: "24"         # 24 = Entertainment
