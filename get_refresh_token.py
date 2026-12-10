@@ -14,7 +14,8 @@ import webbrowser
 
 import requests
 
-SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+# upload: video yükleme; youtube: kanalı doğrulama + oynatma listesi
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube"
 PORT = 8765
 
 with open("client_secret.json") as f:
