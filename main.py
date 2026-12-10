@@ -161,6 +161,11 @@ def produce(cfg, upload):
             state["last_publish_at"] = slot
         print("Yüklendi: https://youtube.com/shorts/" + vid)
         part["youtube_id"] = vid
+        try:  # kapak olmasa da video yayında kalır
+            youtube.set_thumbnail(youtube._access_token(), vid,
+                                  youtube.cover_from_video(mp4, f"{work}/kapak.jpg"))
+        except Exception as e:
+            print("Kapak atlandı:", str(e)[:200])
         if manage and state.get("playlist_id"):
             try:
                 youtube.add_to_playlist(youtube._access_token(), state["playlist_id"], vid)

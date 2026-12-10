@@ -65,6 +65,27 @@ def upload(cfg, mp4, title, description, tags, after=None):
     return r.json()["id"], (slot.isoformat() if status.get("publishAt") else None)
 
 
+def cover_from_video(mp4, out_jpg, at=0.3):
+    """Videonun kapak karesinden (seri adı + PART yazısı) 2 MB altı JPEG kapak çıkarır."""
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(at), "-i", mp4, "-frames:v", "1",
+                    "-q:v", "3", out_jpg], check=True)
+    return out_jpg
+
+
+def set_thumbnail(token, video_id, jpg):
+    """Özel kapak yükler. Kanal telefonla doğrulanmamışsa YouTube 403 verir; o zaman sadece uyarı basılır."""
+    with open(jpg, "rb") as f:
+        r = requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+                          params={"videoId": video_id}, data=f, timeout=120,
+                          headers={"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"})
+    if r.ok:
+        print("Kapak yüklendi")
+        return True
+    print(f"Kapak yüklenemedi ({r.status_code}): {r.text[:300]}")
+    return False
+
+
 # ---------------------------------------------------------------- oynatma listesi
 # "youtube" izni gerekir (sadece youtube.upload yetmez). İzin yoksa bu kısım atlanır, yükleme yine yapılır.
 API = "https://www.googleapis.com/youtube/v3"

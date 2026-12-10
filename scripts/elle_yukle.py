@@ -50,6 +50,19 @@ if not already:
 else:
     vid = already
 
+# Kapak: videonun kapak karesi (video yoksa Releases'tan indirilir)
+try:
+    d = f"output/elle_{n:03d}"
+    if not os.path.isdir(d) or not any(f.endswith(".mp4") for f in os.listdir(d)):
+        os.makedirs(d, exist_ok=True)
+        rel = json.loads(subprocess.check_output(["gh", "release", "list", "--limit", "50", "--json", "tagName"]))
+        tg = next(t["tagName"] for t in rel if t["tagName"].startswith(f"part_{n:03d}-"))
+        subprocess.run(["gh", "release", "download", tg, "-D", d, "-p", "*.mp4", "--clobber"], check=True)
+    mp4 = next(f"{d}/{f}" for f in os.listdir(d) if f.endswith(".mp4"))
+    youtube.set_thumbnail(youtube._access_token(), vid, youtube.cover_from_video(mp4, f"{d}/kapak.jpg"))
+except Exception as e:
+    print("Kapak atlandı:", str(e)[:200])
+
 tok = youtube._access_token()
 if youtube.can_manage(tok):
     try:
@@ -61,7 +74,7 @@ if youtube.can_manage(tok):
             for p in sorted(state["parts"], key=lambda p: p["n"]):
                 if p.get("youtube_id"):
                     youtube.add_to_playlist(tok, state["playlist_id"], p["youtube_id"])
-        else:
+        elif not already:  # zaten yüklü part listede var; tekrar ekleme
             youtube.add_to_playlist(tok, state["playlist_id"], vid)
     except Exception as e:  # liste olmasa da video yayında
         print("Oynatma listesi atlandı:", str(e)[:200])
