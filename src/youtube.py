@@ -91,14 +91,28 @@ def can_manage(token):
 
 
 def ensure_playlist(token, title, description):
-    """Seri listesi yoksa herkese açık oluşturur; liste kimliğini döner."""
+    """Seri listesi yoksa herkese açık oluşturur; liste kimliğini döner.
+    Aynı adla liste zaten varsa (önceki yarım kalan denemeden) onu kullanır."""
+    h = {"Authorization": f"Bearer {token}"}
+    page = None
+    for _ in range(10):
+        q = requests.get(f"{API}/playlists", params={"part": "snippet", "mine": "true", "maxResults": 50,
+                                                     **({"pageToken": page} if page else {})},
+                         headers=h, timeout=60)
+        q.raise_for_status()
+        for it in q.json().get("items", []):
+            if it["snippet"]["title"] == title[:150]:
+                return it["id"]
+        page = q.json().get("nextPageToken")
+        if not page:
+            break
     r = requests.post(f"{API}/playlists", params={"part": "snippet,status"},
                       headers={"Authorization": f"Bearer {token}"},
                       json={"snippet": {"title": title[:150], "description": description[:4900],
                                         "defaultLanguage": "tr"},
                             "status": {"privacyStatus": "public"}}, timeout=60)
     r.raise_for_status()
-    return r.json()["id"], (slot.isoformat() if status.get("publishAt") else None)
+    return r.json()["id"]
 
 
 def add_to_playlist(token, playlist_id, video_id):
