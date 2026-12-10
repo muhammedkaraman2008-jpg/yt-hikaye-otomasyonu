@@ -15,35 +15,81 @@ def _key():
     return os.environ.get("GEMINI_API_KEY", "proxy-injected")
 
 
-def _call(model, body, retries=3):
-    """model tek isim ya da liste olabilir; biri yoğun/erişilemezse sıradakine geçer."""
-    models = model if isinstance(model, (list, tuple)) else [model]
+# Tüm modeller yoğunsa listeyi baştan denemeden önce beklenen süreler (sn). Toplam ~20 dk.
+ROUND_WAITS = [0, 45, 90, 150, 240, 300, 360]
+# Bu çalışmada bir daha denenmeyecek modeller (yok / günlük kotası bitmiş)
+_dead = set()
+
+
+class GeminiError(RuntimeError):
+    def __init__(self, msg, status=None, fatal=False, retry_after=None):
+        super().__init__(msg)
+        self.status = status
+        self.fatal = fatal            # bu çalışmada bu model bir daha denenmesin
+        self.retry_after = retry_after
+
+
+def _retry_delay(text):
+    """429 yanıtındaki 'retryDelay': '37s' değerini okur."""
+    import re
+    m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', text or "")
+    return float(m.group(1)) if m else None
+
+
+def _call(model, body, retries=2, waits=None):
+    """model tek isim ya da liste olabilir. Biri yoğun/kotası dolu/yoksa sıradakine geçer;
+    hepsi yoğunsa bekleyip listeyi baştan dener (Gemini yoğunluğu genelde dakikalar sürer)."""
+    models = list(model) if isinstance(model, (list, tuple)) else [model]
+    waits = ROUND_WAITS if waits is None else waits
     err = None
-    for m in models:
-        try:
-            return _call_one(m, body, retries)
-        except RuntimeError as e:
-            err = e
-            print(f"  [gemini] {m} başarısız, sıradaki model deneniyor: {str(e)[:120]}")
-    raise err
+    for rnd, wait in enumerate(waits):
+        live = [m for m in models if m not in _dead]
+        if not live:
+            break
+        if wait:
+            hints = [e.retry_after for e in [err] if isinstance(e, GeminiError) and e.retry_after]
+            wait = max(wait, min(hints[0], 120)) if hints else wait
+            print(f"  [gemini] tüm modeller meşgul; {int(wait)} sn bekleyip tekrar denenecek "
+                  f"(tur {rnd + 1}/{len(waits)})", flush=True)
+            time.sleep(wait)
+        for m in live:
+            try:
+                return _call_one(m, body, retries)
+            except GeminiError as e:
+                err = e
+                if e.fatal:
+                    _dead.add(m)
+                print(f"  [gemini] {m} başarısız ({e.status}{', atlanıyor' if e.fatal else ''}), "
+                      f"sıradaki model: {str(e)[:100]}", flush=True)
+    raise err or GeminiError("Kullanılabilir Gemini modeli kalmadı", fatal=True)
 
 
 def _call_one(model, body, retries):
     url = f"{BASE}/{model}:generateContent"
     for i in range(retries):
         try:
-            r = requests.post(url, json=body, timeout=150,
+            r = requests.post(url, json=body, timeout=180,
                               headers={"x-goog-api-key": _key(), "Content-Type": "application/json"})
         except requests.RequestException as e:
             if i < retries - 1:
+                time.sleep(5)
                 continue
-            raise RuntimeError(f"Gemini {model} bağlantı/zaman aşımı: {e}")
-        if r.status_code in (429, 500, 502, 503, 504) and i < retries - 1:
-            time.sleep(8 * (i + 1))
+            raise GeminiError(f"Gemini {model} bağlantı/zaman aşımı: {e}", status="ağ")
+        if r.ok:
+            return r.json()
+        txt = r.text[:800]
+        if r.status_code in (400, 403, 404):
+            # Model yok / bu anahtara kapalı: bu çalışmada bir daha deneme
+            # (400 'API key not valid' ise de anlamsız; ama içerik hatası olabilir, onu da geç)
+            raise GeminiError(f"Gemini {model} {r.status_code}: {txt}", r.status_code, fatal=True)
+        if r.status_code == 429:
+            daily = "PerDay" in txt or "per day" in txt.lower() or "limit: 0" in txt
+            # Dakikalık kota: kısa beklemeyle açılır. Günlük kota: bugün açılmaz, modeli atla.
+            raise GeminiError(f"Gemini {model} 429: {txt}", 429, fatal=daily, retry_after=_retry_delay(txt))
+        if r.status_code in (500, 502, 503, 504) and i < retries - 1:
+            time.sleep(6 * (i + 1))
             continue
-        if not r.ok:
-            raise RuntimeError(f"Gemini {model} {r.status_code}: {r.text[:500]}")
-        return r.json()
+        raise GeminiError(f"Gemini {model} {r.status_code}: {txt}", r.status_code)
 
 
 def _parts(resp):
@@ -57,10 +103,15 @@ def text_json(model, prompt, schema=None):
     cfg = {"responseMimeType": "application/json", "temperature": 1.0}
     if schema:
         cfg["responseSchema"] = schema
-    resp = _call(model, {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                         "generationConfig": cfg})
-    txt = "".join(p.get("text", "") for p in _parts(resp))
-    return json.loads(txt)
+    for attempt in range(3):  # ara sıra yarım/bozuk JSON gelir: tekrar iste
+        resp = _call(model, {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                             "generationConfig": cfg})
+        txt = "".join(p.get("text", "") for p in _parts(resp))
+        try:
+            return json.loads(txt)
+        except ValueError:
+            print(f"  [gemini] bozuk JSON geldi, tekrar isteniyor ({attempt + 1}/3)", flush=True)
+    raise RuntimeError(f"Gemini geçerli JSON döndürmedi: {txt[:300]}")
 
 
 def image(model, prompt, out_path, ref_images=(), aspect="9:16"):

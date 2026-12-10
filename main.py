@@ -92,6 +92,8 @@ def produce(cfg, upload):
     spd = cfg["voice"].get("syllables_per_sec")
     try:
         ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
+    except gemini.GeminiError:
+        raise  # tüm ses modelleri uzun süre meşgul: sahne sahne denemek de boşa kota yakar
     except RuntimeError as e:
         print("  tek parça seslendirme başarısız:", str(e)[:200])
         ok = False
