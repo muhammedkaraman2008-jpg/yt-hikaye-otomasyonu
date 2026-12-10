@@ -1,0 +1,39 @@
+name: Hazır partı YouTube'a yükle
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "Releases'taki hangi part yüklensin (ör. 8)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: otomatik-part
+  cancel-in-progress: false
+
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pyyaml
+      - name: Yükle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/elle_yukle.py "${{ inputs.part }}"
+      - name: Seri hafızasını kaydet
+        run: |
+          git config user.name "yt-bot"
+          git config user.email "yt-bot@users.noreply.github.com"
+          git add state/
+          git diff --cached --quiet || git commit -m "Elle yüklenen part seri hafızasına eklendi"
+          for i in 1 2 3 4; do git push && break; git pull --rebase origin main; sleep $((i * 5)); done
