@@ -86,30 +86,36 @@ def produce(cfg, upload):
         layers.append(cartoon.scene_variants(sc, cast, work, i))
     part["layers"] = layers
 
-    # Seslendirme: önce bütün partı tek istekte dene (kota dostu), olmazsa sahne sahne
+    # Seslendirme + kurgu + kalite kontrolü. Ses modeli bazen metinde olmayan sözler ekler;
+    # kontrol geçmezse ses yeniden alınır (önce tek istek, sonra sahne sahne), en fazla 3 deneme.
+    from src import qa
     texts = [sc["narration"] for sc in part["scenes"]]
     wavs = [f"{work}/scene_{i:02d}.wav" for i in range(len(texts))]
     spd = cfg["voice"].get("syllables_per_sec")
-    try:
-        ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
-    except gemini.GeminiError:
-        raise  # tüm ses modelleri uzun süre meşgul: sahne sahne denemek de boşa kota yakar
-    except RuntimeError as e:
-        print("  tek parça seslendirme başarısız:", str(e)[:200])
+    for attempt in range(3):
         ok = False
-    print("  seslendirme:", "tek istekte yapıldı" if ok else "sahne sahne yapılıyor")
-    if not ok:
-        for t, w in zip(texts, wavs):
-            gemini.tts(cfg["models"]["tts"], t, cfg["voice"]["name"], w, syll_per_sec=spd, spoken=t)
+        if attempt == 0:
+            try:
+                ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
+            except gemini.GeminiError:
+                raise  # tüm ses modelleri uzun süre meşgul: sahne sahne denemek de boşa kota yakar
+            except RuntimeError as e:
+                print("  tek parça seslendirme başarısız:", str(e)[:200])
+        print("  seslendirme:", "tek istekte yapıldı" if ok else "sahne sahne yapılıyor")
+        if not ok:
+            for t, w in zip(texts, wavs):
+                gemini.tts(cfg["models"]["tts"], t, cfg["voice"]["name"], w, syll_per_sec=spd, spoken=t)
 
-    mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
-    print("Video hazır:", mp4)
+        mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
+        print("Video hazır:", mp4)
 
-    from src import qa
-    ok, ratio, extra = qa.check(cfg, part, mp4, work)
-    print(f"Kalite kontrolü: benzerlik {ratio:.2f}" + (f", fazla okunan: {extra}" if extra else ""))
-    if not ok:
-        raise SystemExit("Kalite kontrolü geçilemedi; video YÜKLENMEDİ. Ayrıntı: " + f"{work}/qa.txt")
+        ok, ratio, extra = qa.check(cfg, part, mp4, work)
+        print(f"Kalite kontrolü: benzerlik {ratio:.2f}" + (f", fazla okunan: {extra}" if extra else ""))
+        if ok:
+            break
+        print(f"  kalite kontrolü geçilemedi, ses yeniden alınıyor (deneme {attempt + 2}/3)")
+    else:
+        raise SystemExit("Kalite kontrolü 3 denemede de geçilemedi; video YÜKLENMEDİ. Ayrıntı: " + f"{work}/qa.txt")
 
     # Elle paylaşım için başlık / açıklama / etiketler videonun yanına yazılır
     desc, tags = meta.build(cfg, state, part, n)
