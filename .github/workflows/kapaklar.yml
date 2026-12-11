@@ -1,0 +1,32 @@
+name: Kapakları yenile
+
+on:
+  workflow_dispatch:
+    inputs:
+      partlar:
+        description: "Hangi partlar? 'hepsi' ya da '3 5 8'"
+        default: "hepsi"
+        required: true
+
+jobs:
+  kapak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
+      - run: pip install -r requirements.txt
+      - name: Kapakları yükle
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/kapaklari_yenile.py ${{ inputs.partlar }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kapaklar
+          path: output/kapaklar/*.png
+          retention-days: 7

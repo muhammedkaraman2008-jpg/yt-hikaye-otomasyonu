@@ -50,16 +50,13 @@ if not already:
 else:
     vid = already
 
-# Kapak: videonun kapak karesi (video yoksa Releases'tan indirilir)
+# Kapak: ayrı çizilmiş temiz kapak (seri adı + PART + başlık)
 try:
+    from src import thumb
     d = f"output/elle_{n:03d}"
-    if not os.path.isdir(d) or not any(f.endswith(".mp4") for f in os.listdir(d)):
-        os.makedirs(d, exist_ok=True)
-        rel = json.loads(subprocess.check_output(["gh", "release", "list", "--limit", "50", "--json", "tagName"]))
-        tg = next(t["tagName"] for t in rel if t["tagName"].startswith(f"part_{n:03d}-"))
-        subprocess.run(["gh", "release", "download", tg, "-D", d, "-p", "*.mp4", "--clobber"], check=True)
-    mp4 = next(f"{d}/{f}" for f in os.listdir(d) if f.endswith(".mp4"))
-    youtube.set_thumbnail(youtube._access_token(), vid, youtube.cover_from_video(mp4, f"{d}/kapak.jpg"))
+    os.makedirs(d, exist_ok=True)
+    png = thumb.make(state["bible"], n, part["title"], f"{d}/kapak.png")
+    youtube.set_thumbnail(youtube._access_token(), vid, thumb.to_jpg(png, f"{d}/kapak.jpg"))
 except Exception as e:
     print("Kapak atlandı:", str(e)[:200])
 

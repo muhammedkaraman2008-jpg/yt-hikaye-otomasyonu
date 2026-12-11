@@ -122,6 +122,11 @@ def produce(cfg, upload):
     with open(f"{work}/bilgiler.txt", "w", encoding="utf-8") as f:
         f.write(f"BAŞLIK:\n{part['yt_title']}\n\nAÇIKLAMA:\n{desc}\n\nETİKETLER:\n{', '.join(tags)}\n")
     print(f"Paylaşım bilgileri: {work}/bilgiler.txt")
+    try:  # elle paylaşım paketi için de aynı kapak
+        from src import thumb
+        thumb.make(bible, n, part["yt_title"], f"{work}/kapak.png")
+    except Exception as e:
+        print("Kapak çizilemedi:", str(e)[:200])
 
     if upload and cfg["youtube"]["upload"]:
         from src import youtube
@@ -162,8 +167,9 @@ def produce(cfg, upload):
         print("Yüklendi: https://youtube.com/shorts/" + vid)
         part["youtube_id"] = vid
         try:  # kapak olmasa da video yayında kalır
-            youtube.set_thumbnail(youtube._access_token(), vid,
-                                  youtube.cover_from_video(mp4, f"{work}/kapak.jpg"))
+            from src import thumb
+            png = thumb.make(bible, n, part["yt_title"], f"{work}/kapak.png")
+            youtube.set_thumbnail(youtube._access_token(), vid, thumb.to_jpg(png, f"{work}/kapak.jpg"))
         except Exception as e:
             print("Kapak atlandı:", str(e)[:200])
         if manage and state.get("playlist_id"):
