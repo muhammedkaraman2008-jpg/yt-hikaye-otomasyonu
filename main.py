@@ -110,6 +110,12 @@ def produce(cfg, upload):
             for t, w in zip(texts, wavs):
                 gemini.tts(cfg["models"]["tts"], t, cfg["voice"]["name"], w, syll_per_sec=spd, spoken=t)
 
+        if not part.get("cover_png"):  # kapak videonun ilk karesine de gömülür (Shorts akışı kapak olarak kare seçer)
+            try:
+                from src import thumb
+                part["cover_png"] = thumb.make(bible, n, part["yt_title"], f"{work}/kapak.png")
+            except Exception as e:
+                print("Kapak çizilemedi:", str(e)[:200])
         mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
         print("Video hazır:", mp4)
 

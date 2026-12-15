@@ -18,7 +18,11 @@ def build(cfg, state, part, n):
     hours = cfg.get("youtube", {}).get("publish_hours_tr") or []
     done = {p["n"]: p.get("youtube_id") for p in state.get("parts", [])}
 
-    lines = [part.get("yt_description", "").strip(), ""]
+    lines = []
+    q = part.get("viewer_question", "").strip()
+    if q:
+        lines.append(f"{q} 👇 Tahminini yorumlara yaz!")
+    lines += [part.get("yt_description", "").strip(), ""]
     if state.get("playlist_id"):
         lines.append(f"📺 Tüm partlar sırayla: https://www.youtube.com/playlist?list={state['playlist_id']}")
     if n > 1 and done.get(1):

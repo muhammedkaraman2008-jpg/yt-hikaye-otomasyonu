@@ -72,7 +72,8 @@ def cta_time(starts):
     return starts[len(starts) // 2] + 0.4 if len(starts) > 2 else None
 
 
-def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False, series="", cta_at=None):
+def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False, series="", cta_at=None,
+              question=""):
     W, H = cfg["video"]["width"], cfg["video"]["height"]
     colors = cfg["video"]["caption_colors"]
     head = f"""[Script Info]
@@ -89,6 +90,7 @@ Style: End,Anton,170,&H002A1517,&H000000FF,&H006B6BFF,&H00000000,0,0,0,0,100,100
 Style: EndSub,Anton,64,&H00FFFFFF,&H000000FF,&H00261A17,&H00000000,0,0,0,0,100,100,6,0,3,16,0,5,60,60,0,1
 Style: Badge,Anton,58,&H002A1517,&H000000FF,&H00C9D03F,&H00000000,0,0,0,0,100,100,3,0,3,14,0,7,60,60,80,1
 Style: Cta,Anton,86,&H00FFFFFF,&H000000FF,&H000000FF,&H00000000,0,0,0,0,100,100,4,0,3,24,0,5,60,60,0,1
+Style: Ask,Baloo 2,84,&H002A1517,&H000000FF,&H0047B5FF,&H00000000,1,0,0,0,100,100,0,0,3,20,0,5,70,70,0,1
 Style: CtaSub,Baloo 2,54,&H00FFFFFF,&H000000FF,&H40261A17,&H00000000,1,0,0,0,100,100,0,0,3,14,0,5,60,60,0,1
 Style: CoverT,Anton,118,&H002A1517,&H000000FF,&H0047B5FF,&H00000000,0,0,0,0,100,100,3,0,3,26,0,5,60,60,0,1
 Style: CoverP,Anton,230,&H00FFFFFF,&H000000FF,&H006B6BFF,&H00000000,0,0,0,0,100,100,6,0,3,34,0,5,60,60,0,1
@@ -113,9 +115,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         pop_end = r"{\fscx40\fscy40\t(0,220,\fscx112\fscy112)\t(220,330,\fscx100\fscy100)\frz-4}"
         ev.append(f"Dialogue: 3,{_ts(total)},{_ts(total + tail)},End,,0,0,0,,{pop_end}{big}")
         ev.append(f"Dialogue: 3,{_ts(total + 0.25)},{_ts(total + tail)},EndSub,,0,0,0,,{{\\pos(540,1180)\\fad(150,0)}}{small}")
-        if not last_part:
+        if not last_part and not question:
             ev.append(f"Dialogue: 3,{_ts(total + 0.45)},{_ts(total + tail)},Cta,,0,0,0,,"
                       f"{{\\pos(540,1330)\\fscx70\\fscy70\\fad(150,0)}}ABONE OL, KAÇIRMA")
+    if question:  # izleyiciye soru: yorum = algoritma sinyali
+        qs = max(0.0, total - 2.6)
+        q = _esc(_upper_tr(question))
+        ev.append(f"Dialogue: 5,{_ts(qs)},{_ts(total + tail)},Ask,,0,0,0,,"
+                  f"{{\\pos(540,1420)\\fscx40\\fscy40\\t(0,200,\\fscx106\\fscy106)\\t(200,300,\\fscx100\\fscy100)}}{q}")
+        ev.append(f"Dialogue: 5,{_ts(qs + 0.35)},{_ts(total + tail)},CtaSub,,0,0,0,,"
+                  f"{{\\pos(540,1530)\\fad(150,0)}}YORUMA YAZ ↓")
     t = 0.0
     pop = r"{\fscx60\fscy60\t(0,180,\fscx108\fscy108)\t(180,280,\fscx100\fscy100)}"
     for i, (sc, d) in enumerate(zip(scenes, durations)):
@@ -268,7 +277,7 @@ def render(cfg, part, work, out_mp4):
     ass = os.path.join(work, "subs.ass")
     build_ass(cfg, scenes, durs, part["n"], part.get("hook_caption", ""), ass, tail,
               last_part=part.get("last", False), series=part.get("series_title", ""),
-              cta_at=cta_time(starts))
+              cta_at=cta_time(starts), question=part.get("viewer_question", ""))
 
     from . import sfx
     sfx_wav, music_wav = os.path.join(work, "sfx.wav"), os.path.join(work, "music.wav")
@@ -279,6 +288,10 @@ def render(cfg, part, work, out_mp4):
         cmd += ["-stream_loop", "-1", "-i", music]
     else:
         cmd += ["-i", music_wav]
+    cover = part.get("cover_png")
+    cover = cover if cover and os.path.exists(cover) else None
+    if cover:
+        cmd += ["-i", cover]
     mv, sv = cfg["video"].get("music_volume", 0.5), cfg["video"].get("sfx_volume", 0.8)
     af = (f"[1:a]aresample=48000,acompressor=threshold=0.125:ratio=3:attack=5:release=60:makeup=1.6,"
           f"equalizer=f=170:t=q:w=1:g=2,aecho=0.8:0.6:32|53:0.09|0.05,asplit=2[v][vk];"
@@ -287,7 +300,10 @@ def render(cfg, part, work, out_mp4):
           f"[v][s][md]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.9,loudnorm=I=-14:TP=-1.5[a]")
     cmd += ["-filter_complex", f"[0:v]noise=alls=7:allf=t,vignette=angle=PI/5,"
                               f"drawbox=x=0:y=0:w=iw:h=ih:color=0x0b0a1a@0.6:t=fill:enable='gte(t,{t_acc - tail:.2f})',"
-                              f"subtitles={ass}:fontsdir={FONT_DIR}[vv];{af}",
+                              f"subtitles={ass}:fontsdir={FONT_DIR}"
+                              + (f"[sb];[4:v]scale={cfg['video']['width']}:{cfg['video']['height']}[cv];"
+                                 f"[sb][cv]overlay=0:0:enable='lt(t,0.1)'" if cover else "")
+                              + f"[vv];{af}",
             "-map", "[vv]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-movflags", "+faststart", out_mp4]

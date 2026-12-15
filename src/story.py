@@ -68,8 +68,9 @@ PART_SCHEMA = {
         "yt_title": {"type": "STRING"},
         "yt_description": {"type": "STRING"},
         "yt_tags": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "viewer_question": {"type": "STRING"},
     },
-    "required": ["hook_caption", "scenes", "summary", "yt_title", "yt_description", "yt_tags"],
+    "required": ["hook_caption", "scenes", "summary", "yt_title", "yt_description", "yt_tags", "viewer_question"],
 }
 
 
@@ -143,6 +144,9 @@ KURALLAR
 - "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.
 - "yt_description": izleyiciyi yakalayan 2 cümlelik merak açıklaması (spoiler verme, hashtag ve link yazma).
 - "yt_tags": bu partın konusuna özel 8-12 Türkçe arama kelimesi (ör. "gizemli mesaj", "okul hikayesi"); tekrar etme.
+- "viewer_question": izleyiciyi yorum yazmaya çağıran, partın cliffhanger'ına bağlı EN FAZLA 6 KELİMELİK tahmin sorusu
+  (ör. "Sence mesajı kim gönderdi?", "Sen olsan kapıyı açar mıydın?"). Cevabı tek kelimeyle yazılabilsin.
+- "yt_title": somut bir nesne/olay/şok içersin ("Şehir Kararıyor!" gibi belirsiz değil, "Şaltere Dokundum, Bütün Şehir Karardı" gibi).
 - "summary": bu partta olanların 1-2 cümlelik özeti (sonraki partlar için hafıza)."""
     part = gemini.text_json(cfg["models"]["text"], prompt, PART_SCHEMA)
     part["n"] = n
