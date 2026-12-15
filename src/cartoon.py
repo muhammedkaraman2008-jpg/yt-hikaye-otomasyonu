@@ -37,6 +37,8 @@ OBJECTS = ["none", "phone", "clock", "note", "door", "elevator_buttons", "questi
 EFFECTS = ["none", "shake", "flash_red", "flash_white"]
 
 EYE = "#17152a"
+# Çizim sürümü: "v1" (sade) ya da "v2" (gelişmiş, cartoon2.py). main.py seri formatına göre ayarlar.
+ART = "v1"
 AMBER = "#ffb547"
 CORAL = "#ff6b6b"
 TEAL = "#3fd0c9"
@@ -300,7 +302,12 @@ def character(c, emotion="neutral", pose="stand", blink=False, uid="c", talk=Fal
 
 
 def _figure(look, ch, blink, x, y, sc, uid, close=False, night=False, talk=False):
-    body = character(look, ch.get("emotion", "neutral"), ch.get("pose", "stand"), blink, uid, talk)
+    if ART == "v2":
+        from . import cartoon2
+        body = cartoon2.character(look, ch.get("emotion", "neutral"), ch.get("pose", "stand"), blink, uid, talk,
+                                  rim=TEAL if night else "#ffd9a0")
+    else:
+        body = character(look, ch.get("emotion", "neutral"), ch.get("pose", "stand"), blink, uid, talk)
     s = []
     if not close:  # uzun çapraz yer gölgesi
         s.append(f'<polygon points="{x - 70 * sc},{y} {x + 70 * sc},{y} {x + 470 * sc},{y + 120 * sc} '
@@ -633,6 +640,9 @@ def render_scene(scene, cast, out_dir, idx, narrator=None):
     bg_svg = background(setting if setting in SETTINGS else "plain", night)
     if is_obj:
         bg_svg = bg_svg.replace("</svg>", object_layer(obj) + "</svg>")
+    if ART == "v2":
+        from . import cartoon2
+        bg_svg = bg_svg.replace("</svg>", cartoon2.atmosphere(night, f"a{idx}") + "</svg>")
     bg = os.path.join(out_dir, f"scene_{idx:02d}_bg.png")
     _png(bg_svg, bg)
 
