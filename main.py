@@ -56,6 +56,10 @@ def produce(cfg, upload):
             return
     state = story.load_state() or story.new_series(cfg)
     if state["next_part"] > cfg["series"]["total_parts"]:
+        if not cfg["series"].get("auto_new_series", True):
+            # Yeni seri yeni formatla başlayacak: format hazırlanana kadar eski formatla seri açma
+            raise SystemExit("Seri bitti. Yeni seri otomatik BAŞLATILMADI (config: auto_new_series: false). "
+                             "Yeni format hazır olunca açılacak.")
         print("Seri bitti, yeni seri başlatılıyor.")
         os.makedirs("state/archive", exist_ok=True)
         shutil.move(story.STATE, f"state/archive/series_{len(os.listdir('state/archive')) + 1}.json")
