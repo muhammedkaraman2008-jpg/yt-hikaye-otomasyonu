@@ -1,0 +1,23 @@
+name: Örnek çizim (ücretsiz FLUX)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  flux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python scripts/ornek_flux.py
+      - name: Releases'a koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls output/flux/*.jpg >/dev/null 2>&1 || exit 0
+          gh release create "ornek-flux-$GITHUB_RUN_ID" output/flux/*.jpg --title "Örnek çizim (FLUX)" \
+            --notes "Ücretsiz FLUX örnekleri" --prerelease --latest=false
