@@ -1,0 +1,30 @@
+name: Örnek çizim üret
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Görselleri üret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/ornek_cizim.py
+      - name: İndirme sayfası (Releases)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls output/ornek/*.png >/dev/null 2>&1 || exit 0
+          gh release create "ornek-cizim-$GITHUB_RUN_ID" output/ornek/*.png --title "Örnek çizimler" \
+            --notes "Yapay zekâ çizim stili örnekleri (A: 3D animasyon, B: anime/çizgi roman)" --prerelease --latest=false
