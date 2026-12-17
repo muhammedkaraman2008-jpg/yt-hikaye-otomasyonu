@@ -290,6 +290,7 @@ def idle(t, **kw):
     br = math.sin(t * 2 * math.pi / 3.2)
     sw = math.sin(t * 2 * math.pi / 6.1)
     p = dict(BASE, **kw)
+    p["tm"] = t
     p.update(bob=br * 4 + p.get("bob", 0), lean=p.get("lean", 0) + sw * 1.6,
              head=p.get("head", 0) + math.sin(t * 1.3) * 1.8 - sw * 1.2, dx=sw * 7,
              lsh=p["lsh"] - br * 2.5, rsh=p["rsh"] + br * 2.5, lel=p["lel"] + br, rel=p["rel"] - br,
@@ -305,6 +306,7 @@ def walk(t, speed=1.0, stride=1.0, **kw):
     s, c = math.sin(ph), math.cos(ph)
     hip = 27 * stride
     p = dict(BASE, **kw)
+    p["tm"] = t
     p.update(lhip=hip * s, rhip=-hip * s,
              lkn=-max(0.0, -c) * 48 * stride - 4, rkn=-max(0.0, c) * 48 * stride - 4,
              lsh=-24 * s * stride - 4, rsh=24 * s * stride + 4,
@@ -327,6 +329,7 @@ def run(t, **kw):
     ph = t * 2 * math.pi * 1.8
     s = math.sin(ph)
     p = dict(BASE, **kw)
+    p["tm"] = t
     p.update(lhip=48 * s + 10, rhip=-48 * s + 10, lkn=-(1 + math.cos(ph)) * 45, rkn=-(1 - math.cos(ph)) * 45,
              lsh=-50 * s, rsh=50 * s, lel=80, rel=80, bob=-abs(math.cos(ph)) * 26 + 10, lean=12,
              hair=-math.sin(ph * 2) * 10 - 10, swing=-math.sin(ph - 0.6) * 12, sy=1 + abs(s) * 0.03)
@@ -370,7 +373,8 @@ def flinch(t, start, **kw):
              dx=-18 * _out(kk / 0.25),
              lsh=lerp(p.get("lsh", -9), -150, a), lel=lerp(p.get("lel", 0), -34, a),
              hair=16 * math.exp(-kk * 4) * math.sin(kk * 17) + trem * 2, swing=12 * math.exp(-kk * 4) * math.sin(kk * 14),
-             emotion="shocked", blink=False)
+             blink=False)
+    emote(p, t, start + ant * 0.5, kw.get("emotion", "neutral") if kw.get("emotion") != "shocked" else "worried", "shocked", 0.14)
     if p.get("prop") != "phone":
         p.update(rsh=lerp(p.get("rsh", 9), 150, a), rel=lerp(p.get("rel", 0), 34, a))
     return p
@@ -389,10 +393,32 @@ def look_turn(p, t, start, target, dur=0.45, frm=0.0):
 
 
 def blinker(t, seed=0.0):
-    """Doğal göz kırpma: 2.6-4.4 sn arası, bazen çift kırpma."""
+    """Doğal göz kırpma (0 açık .. 1 kapalı): hızlı kapanır, kısa kalır, daha yavaş açılır; bazen çift kırpar."""
     period = 3.1 + (seed % 1.0) * 1.3
     ph = (t + seed) % period
-    return ph < 0.1 or (int((t + seed) / period) % 3 == 1 and 0.22 < ph < 0.3)
+    def one(x):
+        if x < 0 or x > 0.2:
+            return 0.0
+        if x < 0.05:
+            return x / 0.05
+        if x < 0.09:
+            return 1.0
+        return 1 - (x - 0.09) / 0.11
+    v = one(ph)
+    if int((t + seed) / period) % 3 == 1:
+        v = max(v, one(ph - 0.26))
+    return v
+
+
+def emote(p, t, start, frm, to, dur=0.22, pop=True):
+    """Duygu geçişi: frm'den to'ya akarak geçer; pop ile gözler hedefi aşıp geri oturur."""
+    k = t - start
+    if k <= 0:
+        p["emotion"] = frm
+        return p
+    p["emotion"], p["emo_prev"] = to, frm
+    p["emo_k"] = _back(k / dur, 2.2) if pop else _ease(k / dur)
+    return p
 
 
 def talk(t, amp=1.0):
@@ -404,6 +430,7 @@ def walk_toward(t, **kw):
     ph = t * 2 * math.pi * 0.95
     s = math.sin(ph)
     p = dict(BASE, **kw)
+    p["tm"] = t
     p.update(lup=max(0.0, s) ** 0.8, rup=max(0.0, -s) ** 0.8, lhip=-4 + 6 * max(0.0, s), rhip=4 - 6 * max(0.0, -s),
              lkn=0, rkn=0,
              lsh=-10 - 14 * s, rsh=10 - 14 * s, lel=14 + 10 * max(0.0, s), rel=-14 - 10 * max(0.0, -s),

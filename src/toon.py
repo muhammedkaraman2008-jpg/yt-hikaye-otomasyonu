@@ -19,73 +19,106 @@ def _ink(w):
     return f'stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
 
 
+# ---------------------------------------------------------------- duygu parametreleri
+# Her duygu sayısal yüz parametrelerine çevrilir; iki duygu arasında bu sayılar karıştırılarak akıcı geçiş yapılır.
+#  rx, ry: göz akı yarıçapı · ir: iris · pu: göz bebeği oranı · lid: üst kapak inişi · sl: kapak eğimi (iç uç)
+#  bt: kaş eğimi · by: kaş yüksekliği · lx: bakış kayması · hp: gülen göz (0..1)
+EMO = {
+    "neutral":    dict(rx=40, ry=47, ir=33, pu=0.46, lid=0, sl=0, bt=0, by=-72, lx=0, hp=0),
+    "happy":      dict(rx=40, ry=47, ir=33, pu=0.48, lid=0, sl=0, bt=-6, by=-76, lx=0, hp=1),
+    "sad":        dict(rx=40, ry=46, ir=33, pu=0.46, lid=14, sl=-10, bt=16, by=-70, lx=0, hp=0),
+    "worried":    dict(rx=41, ry=48, ir=31, pu=0.42, lid=10, sl=-11, bt=18, by=-76, lx=0, hp=0),
+    "scared":     dict(rx=43, ry=51, ir=22, pu=0.36, lid=0, sl=0, bt=20, by=-88, lx=0, hp=0),
+    "shocked":    dict(rx=45, ry=53, ir=18, pu=0.32, lid=0, sl=0, bt=-6, by=-94, lx=0, hp=0),
+    "angry":      dict(rx=40, ry=45, ir=31, pu=0.44, lid=15, sl=14, bt=-20, by=-58, lx=0, hp=0),
+    "suspicious": dict(rx=40, ry=45, ir=31, pu=0.44, lid=24, sl=0, bt=-12, by=-60, lx=8, hp=0),
+    "thinking":   dict(rx=40, ry=47, ir=31, pu=0.44, lid=6, sl=0, bt=0, by=-74, lx=-9, hp=0),
+}
+
+
+def emo_params(pose):
+    cur = EMO.get(pose.get("emotion", "neutral"), EMO["neutral"])
+    prev = EMO.get(pose.get("emo_prev", ""), None)
+    k = pose.get("emo_k", 1.0)
+    if prev is None or k >= 1.0 and k <= 1.0:
+        out = dict(cur)
+    else:                                   # k 1'i aşabilir: gözler "patlayarak" açılıp yerine oturur
+        out = {n: prev[n] + (cur[n] - prev[n]) * k for n in cur}
+    out["by"] -= pose.get("brow_up", 0.0) * 9          # konuşurken kaşlar vurguyla kalkar
+    return out
+
+
+def _saccade(t, seed=0.3):
+    """Bakışta küçük, hızlı kaymalar: her ~0.7 sn'de yeni bir noktaya 0.06 sn'de sıçrar."""
+    seg = math.floor(t * 1.4 + seed)
+    def pick(n):
+        h = math.sin(n * 91.7 + seed * 13) * 43758.5
+        return (h - math.floor(h)) * 2 - 1
+    f = min(1.0, (t * 1.4 + seed - seg) / 0.09)
+    x = pick(seg - 1) + (pick(seg) - pick(seg - 1)) * f
+    y = pick(seg + 50 - 1) + (pick(seg + 50) - pick(seg + 50 - 1)) * f
+    return x * 0.22, y * 4
+
+
 # ---------------------------------------------------------------- gözler
-def eyes(e, blink, iris, skin, uid, look=0.0):
+def eyes(P, blink, iris, skin, uid, look=0.0, t=0.0, fear=0.0, look_y=0.0):
     s = []
     ey = -2
+    close = float(blink) if not isinstance(blink, bool) else (1.0 if blink else 0.0)
+    rx, ry, ir = P["rx"], P["ry"], P["ir"]
+    trem_x = math.sin(t * 41) * 2.2 * fear
+    trem_y = math.cos(t * 47) * 1.6 * fear
     for side in (-1, 1):
         x = side * 62
-        if blink or e == "happy":
-            curve = -22 if e == "happy" else 10
+        if P["hp"] > 0.5 or close > 0.86:
+            curve = -22 if P["hp"] > 0.5 else 10
             s.append(f'<path d="M {x - 36} {ey + 4} Q {x} {ey + curve} {x + 36} {ey + 4}" fill="none" {_ink(12)}/>')
             continue
-        rx, ry, ir = 40, 47, 33
-        lid, slant = 0, 0
-        if e == "shocked":
-            rx, ry, ir = 44, 52, 18
-        elif e == "scared":
-            rx, ry, ir = 42, 50, 21
-        elif e in ("sad", "worried"):
-            lid, slant = 12, -side * 10        # iç uç yukarı
-        elif e == "suspicious":
-            lid = 24
-        elif e == "angry":
-            lid, slant = 14, side * 14         # iç uç aşağı
-        lx = x + look * 14 + (8 if e == "suspicious" else 0) + (-9 if e == "thinking" else 0)
-        cy = ey + 6
+        lid = P["lid"] + close * (2 * ry - P["lid"]) * 0.9
+        slant = P["sl"] * (1 - close)
+        lx = x + look * 14 + P["lx"] + trem_x
+        cy = ey + 6 + look_y + trem_y
         cid = f"e{uid}{'L' if side < 0 else 'R'}"
-        sclera = f'<ellipse cx="{x}" cy="{ey}" rx="{rx}" ry="{ry}"'
+        sclera = f'<ellipse cx="{x}" cy="{ey}" rx="{rx:.1f}" ry="{ry:.1f}"'
         s.append(f'<clipPath id="{cid}">{sclera}/></clipPath>{sclera} fill="#fdfbf6"/>')
         g = [f'<g clip-path="url(#{cid})">',
-             f'<circle cx="{lx:.1f}" cy="{cy}" r="{ir}" fill="{iris}"/>',
+             f'<circle cx="{lx:.1f}" cy="{cy:.1f}" r="{ir:.1f}" fill="{iris}"/>',
              f'<circle cx="{lx:.1f}" cy="{cy + ir * 0.42:.1f}" r="{ir * 0.62:.1f}" fill="{_shade(iris, 1.45)}" opacity="0.75"/>',
-             f'<circle cx="{lx:.1f}" cy="{cy}" r="{ir - 2}" fill="none" stroke="{_shade(iris, 0.45)}" stroke-width="5"/>',
-             f'<circle cx="{lx:.1f}" cy="{cy}" r="{ir * 0.46:.1f}" fill="{INK}"/>',
-             # üst kapağın gözün üstüne düşen gölgesi (sert)
+             f'<circle cx="{lx:.1f}" cy="{cy:.1f}" r="{ir - 2:.1f}" fill="none" stroke="{_shade(iris, 0.45)}" stroke-width="5"/>',
+             f'<circle cx="{lx:.1f}" cy="{cy:.1f}" r="{ir * P["pu"]:.1f}" fill="{INK}"/>',
              f'<ellipse cx="{x}" cy="{ey - ry * 0.98:.1f}" rx="{rx * 1.1:.1f}" ry="{ry * 0.42 + lid:.1f}" fill="{_shade(skin, 0.6)}" opacity="0.28"/>',
              f'<circle cx="{lx + ir * 0.38:.1f}" cy="{cy - ir * 0.4:.1f}" r="{max(5.0, ir * 0.3):.1f}" fill="#ffffff"/>',
              f'<circle cx="{lx - ir * 0.38:.1f}" cy="{cy + ir * 0.38:.1f}" r="{max(2.5, ir * 0.13):.1f}" fill="#ffffff"/>']
-        if lid:
-            g.append(f'<path d="M {x - rx - 4} {ey - ry - 4} L {x + rx + 4} {ey - ry - 4} '
-                     f'L {x + rx + 4} {ey - ry + lid + slant * side:.1f} L {x - rx - 4} {ey - ry + lid - slant * side:.1f} Z" '
+        top = ey - ry + lid
+        if lid > 0.5:   # göz kapağı (ten rengi) + kapağın kenarındaki kirpik çizgisi
+            g.append(f'<path d="M {x - rx - 4:.1f} {ey - ry - 6:.1f} L {x + rx + 4:.1f} {ey - ry - 6:.1f} '
+                     f'L {x + rx + 4:.1f} {top + slant * side:.1f} L {x - rx - 4:.1f} {top - slant * side:.1f} Z" '
                      f'fill="{skin}"/>')
         g.append("</g>")
         s.append("".join(g))
-        s.append(f'<path d="M {x - rx * 0.92:.1f} {ey + ry * 0.35:.1f} Q {x - rx * 0.6:.1f} {ey + ry * 1.02:.1f} {x} {ey + ry + 1} '
+        s.append(f'<path d="M {x - rx * 0.92:.1f} {ey + ry * 0.35:.1f} Q {x - rx * 0.6:.1f} {ey + ry * 1.02:.1f} {x} {ey + ry + 1:.1f} '
                  f'Q {x + rx * 0.6:.1f} {ey + ry * 1.02:.1f} {x + rx * 0.92:.1f} {ey + ry * 0.35:.1f}" fill="none" '
                  f'stroke="{INK}" stroke-width="4" stroke-linecap="round" opacity="0.8"/>')
-        # kalın üst kirpik + dış köşede küçük kıvrım
-        top = ey - ry + lid
         ix, ox = x - side * rx, x + side * rx
-        s.append(f'<path d="M {ix + side * 2} {ey + 2 - (slant if lid else 0) * 0} '
-                 f'Q {ix - side * 2} {top - 4} {x} {top - 5} Q {ox + side * 2} {top - 2} {ox + side * 6} {ey - 6} '
-                 f'L {ox + side * 20} {ey - 18}" fill="none" {_ink(12)}/>')
+        ti, to = top - slant * side * side * (1 if side > 0 else 1), top
+        s.append(f'<path d="M {ix + side * 2:.1f} {min(ey + 2, top + 10):.1f} '
+                 f'Q {ix - side * 2:.1f} {top - 4 - slant * 0.5:.1f} {x} {top - 5 + 4 * close:.1f} '
+                 f'Q {ox + side * 2:.1f} {top - 2 + slant * 0.5:.1f} {ox + side * 6:.1f} {max(ey - 6, top):.1f} '
+                 f'L {ox + side * 20:.1f} {max(ey - 18, top - 12):.1f}" fill="none" {_ink(12)}/>')
     return "".join(s)
 
 
-def brows(e, hair, halo=None):
-    tilt = {"neutral": 0, "happy": -6, "sad": 16, "scared": 18, "shocked": -6, "worried": 18,
-            "angry": -20, "thinking": 0, "suspicious": -12}.get(e, 0)
-    y = {"shocked": -90, "scared": -86, "angry": -58, "suspicious": -60}.get(e, -72)
+def brows(P, hair, halo=None, thinking=False, t=0.0, fear=0.0):
+    tilt, y = P["bt"], P["by"]
     col = INK if _lum(hair) < 0.25 else _shade(hair, 0.7)
     s = []
     for side in (-1, 1):
-        rot, yy = tilt * side, y
-        if e == "thinking" and side == 1:
+        rot, yy = tilt * side, y + math.sin(t * 37 + side) * 1.5 * fear
+        if thinking and side == 1:
             rot, yy = -14, y - 18
-        d = (f"M {side * 26} {yy + 6} Q {side * 60} {yy - 20} {side * 100} {yy - 2} "
-             f"Q {side * 62} {yy - 4} {side * 26} {yy + 16} Z")
-        tr = f'transform="rotate({rot} {side * 60} {yy})"'
+        d = (f"M {side * 26} {yy + 6:.1f} Q {side * 60} {yy - 20:.1f} {side * 100} {yy - 2:.1f} "
+             f"Q {side * 62} {yy - 4:.1f} {side * 26} {yy + 16:.1f} Z")
+        tr = f'transform="rotate({rot:.1f} {side * 60} {yy:.1f})"'
         if halo:   # saçın üstünde okunması için ince ten rengi hale
             s.append(f'<path d="{d}" fill="{halo}" stroke="{halo}" stroke-width="18" stroke-linejoin="round" {tr}/>')
         s.append(f'<path d="{d}" fill="{col}" stroke="{col}" stroke-width="6" stroke-linejoin="round" {tr}/>')
@@ -104,15 +137,18 @@ def nose(skin):
             f'<ellipse cx="-6" cy="38" rx="7" ry="4" fill="#ffffff" opacity="0.45"/>')
 
 
-def mouth(e, m, skin, uid="x"):
+def mouth(e, m, skin, uid="x", w=0.0):
     y = 104
-    if m > 0.15:   # konuşma
-        rx, ry = 20 + 8 * m, 8 + 24 * m
-        return (f'<clipPath id="mo{uid}"><ellipse cx="0" cy="{y}" rx="{rx:.1f}" ry="{ry:.1f}"/></clipPath>'
-                f'<ellipse cx="0" cy="{y}" rx="{rx:.1f}" ry="{ry:.1f}" fill="#4a1526"/>'
-                f'<g clip-path="url(#mo{uid})"><rect x="-60" y="{y - ry - 2:.1f}" width="120" height="10" fill="#fbf8f2"/>'
-                f'<ellipse cx="0" cy="{y + ry * 0.75:.1f}" rx="{rx * 0.7:.1f}" ry="{ry * 0.45:.1f}" fill="#e2626f"/></g>'
-                f'<ellipse cx="0" cy="{y}" rx="{rx:.1f}" ry="{ry:.1f}" fill="none" {_ink(6)}/>')
+    if m > 0.12:   # konuşma: D biçimli ağız; m açıklık, w genişlik (ünlülere göre değişir)
+        rx = 20 + 14 * m + 10 * w
+        ry = 8 + 32 * m * (1 - 0.35 * w)
+        sad = {"worried": 10, "sad": 12, "scared": 16, "shocked": 14}.get(e, 0)   # korkuda ağız köşeleri aşağı
+        d = (f"M {-rx:.1f} {y + sad:.1f} Q 0 {y - ry * 0.45 - sad:.1f} {rx:.1f} {y + sad:.1f} "
+             f"Q {rx * 0.9:.1f} {y + ry * 1.3:.1f} 0 {y + ry * 1.35:.1f} Q {-rx * 0.9:.1f} {y + ry * 1.3:.1f} {-rx:.1f} {y + sad:.1f} Z")
+        return (f'<clipPath id="mo{uid}"><path d="{d}"/></clipPath><path d="{d}" fill="#4a1526"/>'
+                f'<g clip-path="url(#mo{uid})"><rect x="-80" y="{y - ry:.1f}" width="160" height="{ry * 0.55 + 4:.1f}" fill="#fbf8f2"/>'
+                f'<ellipse cx="0" cy="{y + ry * 1.25:.1f}" rx="{rx * 0.72:.1f}" ry="{ry * 0.55:.1f}" fill="#e2626f"/></g>'
+                f'<path d="{d}" fill="none" {_ink(6)}/>')
     base = c2._mouth(e, False, skin).replace(f'cy="86', f'cy="{y}')
     base = base.replace('stroke-width="8"', f'stroke-width="9"').replace(f'stroke="{_shade(c2.CORAL, 0.82)}"', f'stroke="{INK}"')
     # açık ağızlara dış hat
@@ -193,6 +229,13 @@ def hair(style, color, uid, skin, sway=0.0):
 def face(c, pose, uid, skin, hair_col, rim):
     turn = pose.get("turn", 0.0)
     emo = pose.get("emotion", "neutral")
+    P = emo_params(pose)
+    t = pose.get("tm", 0.0)
+    fear = 1.0 if emo in ("scared", "shocked") else (0.4 if emo == "worried" else 0.0)
+    look = pose.get("look", turn)
+    sx_, sy_ = _saccade(t, len(c.get("name", "x")) * 0.37) if pose.get("saccade", True) else (0.0, 0.0)
+    if emo == "shocked":                     # şokta bakış kilitlenir
+        sx_, sy_ = sx_ * 0.2, sy_ * 0.2
     style = c.get("hair_style", "bowl")
     acc = c.get("accessory", "none")
     iris = c.get("iris") or c2._iris_color(c.get("name", "x"))
@@ -221,15 +264,19 @@ def face(c, pose, uid, skin, hair_col, rim):
              f'<path d="{HEAD}" fill="none" {_ink(13)}/>')
     f = [f'<ellipse cx="-96" cy="64" rx="30" ry="15" fill="#ff7a7a" opacity="0.32"/>'
          f'<ellipse cx="96" cy="64" rx="30" ry="15" fill="#ff7a7a" opacity="0.32"/>',
-         eyes(emo, pose.get("blink", False), iris, skin, uid, pose.get("look", turn)), nose(skin),
-         mouth(emo, pose.get("mouth", 0.0), skin, uid)]
-    if emo in ("scared", "worried", "shocked"):
-        f.append(f'<path d="M 132 -110 Q 112 -66 132 -52 Q 152 -66 132 -110 Z" fill="#a8e0f7" {_ink(5)}/>')
+         eyes(P, pose.get("blink", False), iris, skin, uid, look + sx_, t, fear, sy_), nose(skin),
+         mouth(emo, pose.get("mouth", 0.0), skin, uid, pose.get("mw", 0.0))]
+    if emo in ("scared", "worried", "shocked"):     # ter damlası yanaktan aşağı kayar, sonra yenisi belirir
+        ph = (t * 0.45 + 0.3) % 1.0
+        dy, op = ph * 90, min(1.0, ph * 6) * (1 - max(0.0, ph - 0.8) * 5)
+        f.append(f'<g transform="translate(0,{dy:.1f})" opacity="{op:.2f}">'
+                 f'<path d="M 132 -110 Q 112 -66 132 -52 Q 152 -66 132 -110 Z" fill="#a8e0f7" {_ink(5)}/>'
+                 f'<ellipse cx="127" cy="-74" rx="4" ry="8" fill="#ffffff"/></g>')
     if acc == "glasses":
         f.append(_accessory(acc))
     p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{"".join(f)}</g>')
     p.append(f'<g transform="translate({fx * 0.35:.1f},0)">{front}'
              + (_accessory(acc) if acc in ("headphones", "beard", "mustache") else "") + "</g>")
     # kaşlar saçın üstünde (çizgi film geleneği): ifade hiç kaybolmasın
-    p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{brows(emo, hair_col, skin if style != "bald" else None)}</g>')
+    p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{brows(P, hair_col, skin if style != "bald" else None, emo == "thinking", t, fear)}</g>')
     return "".join(p)

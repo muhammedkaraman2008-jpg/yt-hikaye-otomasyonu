@@ -71,8 +71,49 @@ def cam(body, zoom, cx, cy, shake=0.0, t=0.0):
     return f'{g}{body}</g>'
 
 
+# ---------------------------------------------------------------- dudak senkronu
+SPEAK = {"hook", "class", "call", "walk"}   # anlatıcı Arda'nın ağzı oynar (son sahnede konuşan "ses"tir)
+ENV, WIDE = None, None                      # kare başına ses şiddeti / genişlik (main() doldurur)
+CUR = {"key": "", "T": 0.0}
+
+
+def lipsync(path, n):
+    """Seslendirmeden kare başına ağız açıklığı (RMS) ve genişliği (sıfır geçiş oranı: s/ş/i gibi sesler geniş)."""
+    with wave.open(path) as w:
+        sr, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        raw = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16 if sw == 2 else np.int32)
+    x = raw.reshape(-1, ch).mean(axis=1).astype(np.float32) / 32768
+    hop = sr / FPS
+    env, wide = np.zeros(n, np.float32), np.zeros(n, np.float32)
+    for i in range(n):
+        a, b = int(i * hop - hop * 0.3), int(i * hop + hop * 0.8)
+        seg = x[max(0, a):max(0, min(len(x), b))]
+        if len(seg) > 10:
+            env[i] = math.sqrt(float(np.mean(seg * seg)))
+            wide[i] = float(np.mean(np.abs(np.diff(np.sign(seg))) > 0))
+    env /= max(1e-6, float(np.percentile(env[env > 0], 92)) if np.any(env > 0) else 1)
+    out, v = np.zeros(n, np.float32), 0.0
+    for i, e in enumerate(np.clip(env, 0, 1.2)):      # hızlı açılır, biraz yavaş kapanır
+        v = v + (e - v) * (0.75 if e > v else 0.45)
+        out[i] = 0.0 if v < 0.12 else min(1.0, v)
+    return out, np.clip((wide - 0.06) / 0.18, 0, 1)
+
+
+def speech(T):
+    if CUR["key"] not in SPEAK:
+        return 0.0, 0.0
+    if ENV is None:                                   # sessiz önizleme: yapay konuşma
+        return rig.talk(T) * 0.7, 0.3 + 0.3 * math.sin(T * 7)
+    i = min(len(ENV) - 1, int(T * FPS))
+    return float(ENV[i]), float(WIDE[i])
+
+
 def fig(pose, **kw):
     pose.update(kw)
+    m, w = speech(CUR["T"])
+    if m > 0:
+        pose.update(mouth=max(pose.get("mouth", 0.0), m), mw=w, brow_up=m * 0.8,
+                    head=pose.get("head", 0) + m * 2.5 - 1.2)
     return FG + f'<!--FLOOR {pose.get("y", 1700)}-->' + rig.figure(ARDA, pose, uid="ar", rim=kw.get("rim", "#7fd8ff"))
 
 
@@ -103,7 +144,7 @@ def s_class(u, D, T):
     v = rig.walk_speed(spd, st, sc)
     stop = min(D * 0.5, 420 / v)            # kadrajın hemen dışından girer
     x0 = 300 - v * stop
-    w = rig.walk(T, speed=spd, stride=st, emotion="worried")
+    w = rig.walk(T, speed=spd, stride=st, emotion="neutral")
     if u < stop:
         p, x = w, x0 + v * u
     else:
@@ -112,7 +153,8 @@ def s_class(u, D, T):
         x = 300 + v * 0.35 * (ee - ee * ee / 2)                      # sabit yavaşlamayla durur
         p = rig.blend(w, rig.idle(T, emotion="worried"), e)
         p = rig.look_turn(p, T, T - u + stop + 0.25, 0.7)                  # çaya doğru döner
-    p["blink"] = p.get("blink") or rig.blinker(T, 0.7)
+    p = rig.emote(p, T, T - u + stop * 0.6, "neutral", "worried", 0.3, pop=False)   # boş sınıfı fark eder
+    p["blink"] = max(float(p.get("blink") or 0), rig.blinker(T, 0.7))
     body = sets.classroom(T) + fig(p, x=x, y=1800, sc=sc, rim="#ffd58a")
     return cam(body, rig.lerp(1.05, 1.15, k), 540, 1100, t=T), ""
 
@@ -188,6 +230,7 @@ def frame_svg(args):
     T = i / FPS
     key, t0, d = next(((k, a, b) for k, a, b in plan if a <= T < a + b), plan[-1])
     u = min(max(0.0, T - t0), d)
+    CUR.update(key=key, T=T)
     body, over = FUNCS[key](u, d, T)
     (lr, lg, lb), gloss = LIGHT.get(key, ((1, 1, 1), False))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><!--LIGHT {lr} {lg} {lb} {int(gloss)}-->'
@@ -340,10 +383,14 @@ def main(out, silent=False):
     total = t + tail
     n = int(total * FPS)
     os.makedirs(f"{tmp}/fr", exist_ok=True)
-    with Pool() as pool:
-        pool.map(draw, [(i, plan, f"{tmp}/fr") for i in range(n)], chunksize=8)
     voice = f"{tmp}/voice.wav"
     render._concat_wavs(wavs, voice, tail)
+    global ENV, WIDE
+    if not silent:
+        ENV, WIDE = lipsync(voice, n)
+        print("dudak senkronu: konuşan kare oranı", round(float(np.mean(ENV > 0)), 2), flush=True)
+    with Pool() as pool:                              # ENV/WIDE fork ile işçilere geçer
+        pool.map(draw, [(i, plan, f"{tmp}/fr") for i in range(n)], chunksize=8)
     ass = f"{tmp}/subs.ass"
     render.build_ass(cfg, SCENES, durs, 1, HOOK, ass, tail, series=SEASON["series_title"], question=QUESTION)
     effects(plan, total, f"{tmp}/sfx.wav", f"{tmp}/music.wav")
