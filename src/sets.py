@@ -105,6 +105,12 @@ def corridor(t=0.0, flick=default_flick, uid="cr"):
             d0, d1 = 0.02 + k * 0.067, 0.02 + (k + 1) * 0.067 - 0.006
             if d1 > 0.95:
                 break
+            if (side, k) in ((1, 3), (-1, 9)):          # sınıf kapısı
+                s.append(_door(xw, d0, d1, "9-B" if side > 0 else "10-A"))
+                continue
+            if (side, k) == (1, 6):                      # boşluk: yangın tüpü + afiş
+                s.append(_wall_bay(xw, d0, d1))
+                continue
             a, b = _pt(xw, lk_top, d0), _pt(xw, lk_top, d1)
             c, e = _pt(xw, lk_bot, d1), _pt(xw, lk_bot, d0)
             shade = "#3d4f9e" if k % 2 == 0 else "#36468e"
@@ -152,6 +158,8 @@ def corridor(t=0.0, flick=default_flick, uid="cr"):
     for xw in (L, R):
         a, b = _pt(xw, bot, 0), _pt(xw, bot, far)
         s.append(f'<line x1="{a[0]:.0f}" y1="{a[1] - 30:.0f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#05061a" stroke-width="70" opacity="0.35"/>')
+    s.append(_wall_top(L, R, t))
+    s.append(floor_glints(L, R, bot, far, (0.08, 0.22, 0.38, 0.55, 0.72, 0.86), flick, t))
     # yerde unutulmuş eşyalar: dağılmış kâğıtlar + devrilmiş çanta (herkes bir anda kaybolmuş)
     papers = [(250, 1560, -18), (330, 1610, 24), (760, 1500, 8), (690, 1640, -30), (470, 1380, 15)]
     for i, (x, y, r) in enumerate(papers):
@@ -165,9 +173,96 @@ def corridor(t=0.0, flick=default_flick, uid="cr"):
              f'<rect x="-50" y="0" width="100" height="48" rx="12" fill="#a8353d" stroke="{INK}" stroke-width="7"/>'
              f'<path d="M -40 -60 Q 0 -110 40 -60" fill="none" stroke="{INK}" stroke-width="20"/>'
              f'<path d="M -40 -60 Q 0 -110 40 -60" fill="none" stroke="#c9434b" stroke-width="10"/></g>')
-    s.append(dust(t, (240, 120, 840, 1500), n=40, seed=3))
+    s.append(dust(t, (260, 420, 820, 1500), n=40, seed=3))
     return "".join(s)
 
+
+def _quad(xw, y0, y1, d0, d1, fill, w=6, extra=""):
+    a, b, c, e = _pt(xw, y0, d0), _pt(xw, y0, d1), _pt(xw, y1, d1), _pt(xw, y1, d0)
+    k = 1 - _persp(d0)
+    return (f'<polygon points="{a[0]:.1f},{a[1]:.1f} {b[0]:.1f},{b[1]:.1f} {c[0]:.1f},{c[1]:.1f} {e[0]:.1f},{e[1]:.1f}" '
+            f'fill="{fill}" stroke="{INK}" stroke-width="{max(1.2, w * k):.1f}" stroke-linejoin="round" {extra}/>')
+
+
+def _door(xw, d0, d1, label):
+    """Perspektifte ahşap sınıf kapısı: kasa, camlı üst panel (içi karanlık), kulp, numara levhası."""
+    m = (d1 - d0) * 0.1
+    s = [_quad(xw, 360, 1920, d0 - m * 0.4, d1 + m * 0.4, "#2a2440", 9),
+         _quad(xw, 400, 1900, d0 + m * 0.2, d1 - m * 0.2, "#8a5a3a", 8),
+         _quad(xw, 470, 900, d0 + m * 1.6, d1 - m * 1.6, "#141a33", 6),
+         _quad(xw, 470, 600, d0 + m * 1.6, d1 - m * 4, "#3a4a7a", 0, 'opacity="0.5"'),
+         _quad(xw, 1000, 1800, d0 + m * 1.6, d1 - m * 1.6, "#7a4e32", 5),
+         _quad(xw, 300, 345, d0 + m * 2.5, d1 - m * 2.5, "#e8e4d8", 5)]
+    hx, hy = _pt(xw, 1180, d1 - m * 2)
+    k = 1 - _persp(d1)
+    s.append(f'<rect x="{hx - 4 * k:.1f}" y="{hy - 16 * k:.1f}" width="{max(2, 12 * k):.1f}" height="{max(3, 40 * k):.1f}" rx="3" '
+             f'fill="#d8d8e8" stroke="{INK}" stroke-width="{max(1, 4 * k):.1f}"/>')
+    tx, ty = _pt(xw, 335, (d0 + d1) / 2)
+    s.append(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" font-family="Anton" font-size="{max(6, 40 * k):.1f}" '
+             f'fill="#2a1520">{label}</text>')
+    return "".join(s)
+
+
+def _wall_bay(xw, d0, d1):
+    """Dolaplar arası boşluk: kırmızı yangın tüpü kutusu + üstünde afiş."""
+    m = (d1 - d0)
+    k = 1 - _persp(d0)
+    s = [_quad(xw, 1150, 1640, d0 + m * 0.25, d1 - m * 0.25, "#b8333d", 7),
+         _quad(xw, 1190, 1600, d0 + m * 0.33, d1 - m * 0.33, "#e04048", 4),
+         _quad(xw, 1260, 1300, d0 + m * 0.34, d1 - m * 0.34, "#f2efe8", 0),
+         _quad(xw, 620, 1000, d0 + m * 0.15, d1 - m * 0.15, "#f4d35e", 7),
+         _quad(xw, 680, 760, d0 + m * 0.25, d1 - m * 0.25, "#c9434b", 0),
+         _quad(xw, 800, 960, d0 + m * 0.25, d1 - m * 0.25, "#34418a", 0, 'opacity="0.6"')]
+    tx, ty = _pt(xw, 1560, (d0 + d1) / 2)
+    s.append(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" font-family="Anton" font-size="{max(5, 30 * k):.1f}" fill="#ffffff">YANGIN</text>')
+    return "".join(s)
+
+
+def _wall_top(L, R, t):
+    """Dolapların üstündeki duvar: öğrenci afişleri, duvar saati, KÜTÜPHANE tabelası."""
+    s = []
+    cols = ["#f4d35e", "#7fc8a9", "#f28c8c", "#9db4ff", "#ffffff"]
+    for i, d in enumerate((0.05, 0.19, 0.33, 0.47, 0.6)):
+        xw = L if i % 2 == 0 else R
+        dd = d + (0.03 if xw == R else 0)
+        s.append(_quad(xw, 330 + (i % 3) * 30, 520, dd, dd + 0.045, cols[i], 7))
+        s.append(_quad(xw, 370 + (i % 3) * 30, 420 + (i % 3) * 30, dd + 0.008, dd + 0.037, "#1a1528", 0, 'opacity="0.35"'))
+    # saat (sol duvar)
+    cx, cy = _pt(L, 420, 0.27)
+    k = 1 - _persp(0.27)
+    r = 60 * k
+    ang = (t * 6) % 360
+    s.append(f'<g transform="translate({cx:.1f},{cy:.1f}) scale(0.55,1)">'
+             f'<circle r="{r:.1f}" fill="#f6f3ec" stroke="{INK}" stroke-width="{9 * k:.1f}"/>'
+             f'<line x1="0" y1="0" x2="0" y2="{-r * 0.55:.1f}" stroke="{INK}" stroke-width="{7 * k:.1f}" stroke-linecap="round" transform="rotate(95)"/>'
+             f'<line x1="0" y1="0" x2="0" y2="{-r * 0.8:.1f}" stroke="{INK}" stroke-width="{5 * k:.1f}" stroke-linecap="round" transform="rotate(2)"/>'
+             f'<line x1="0" y1="0" x2="0" y2="{-r * 0.85:.1f}" stroke="#e8505b" stroke-width="{3 * k:.1f}" transform="rotate({ang:.0f})"/></g>')
+    # tavandan sarkan tabela
+    a, b = _pt(380, 150, 0.42), _pt(700, 150, 0.42)
+    k = 1 - _persp(0.42)
+    h = 70 * k
+    s.append(f'<line x1="{a[0] + 20 * k:.1f}" y1="{a[1] - 120 * k:.1f}" x2="{a[0] + 20 * k:.1f}" y2="{a[1]:.1f}" stroke="{INK}" stroke-width="{4 * k:.1f}"/>'
+             f'<line x1="{b[0] - 20 * k:.1f}" y1="{b[1] - 120 * k:.1f}" x2="{b[0] - 20 * k:.1f}" y2="{b[1]:.1f}" stroke="{INK}" stroke-width="{4 * k:.1f}"/>'
+             f'<rect x="{a[0]:.1f}" y="{a[1]:.1f}" width="{b[0] - a[0]:.1f}" height="{h:.1f}" rx="{6 * k:.1f}" fill="#2f6e8f" stroke="{INK}" stroke-width="{6 * k:.1f}"/>'
+             f'<text x="{(a[0] + b[0]) / 2:.1f}" y="{a[1] + h * 0.72:.1f}" text-anchor="middle" font-family="Anton" font-size="{h * 0.6:.1f}" fill="#f6f3ec">KÜTÜPHANE →</text>')
+    return "".join(s)
+
+
+def floor_glints(L, R, bot, far, lamps, flick, t):
+    """Cilalı zeminde tavan lambalarının ayna yansıması: lambanın zemindeki simetriği, uzayıp sönen bir şerit."""
+    s = []
+    for i, d in enumerate(lamps):
+        br = flick(i, t)
+        if br < 0.3:
+            continue
+        a, b = _pt(330, bot - 40, d), _pt(750, bot - 40, d)
+        k = 1 - _persp(d)
+        th = max(3, 34 * k)
+        s.append(f'<rect x="{a[0]:.1f}" y="{a[1] - th:.1f}" width="{b[0] - a[0]:.1f}" height="{th:.1f}" rx="{th / 2:.1f}" '
+                 f'fill="#fff4cf" opacity="{0.28 * br:.2f}"/>'
+                 f'<rect x="{a[0] + (b[0] - a[0]) * 0.1:.1f}" y="{a[1] - th * 0.2:.1f}" width="{(b[0] - a[0]) * 0.8:.1f}" '
+                 f'height="{th * 3:.1f}" rx="{th:.1f}" fill="#fff4cf" opacity="{0.08 * br:.2f}"/>')
+    return "".join(s)
 
 def figure_shadow(x, y, sc, glow=0.0):
     """Koridor sonunda beliren karanlık silüet (parlayan gözlerle)."""

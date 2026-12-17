@@ -65,13 +65,15 @@ def cam(body, zoom, cx, cy, shake=0.0, t=0.0):
     g = f'<g transform="translate({540 - cx * zoom + sx:.1f},{960 - cy * zoom + sy:.1f}) scale({zoom:.4f})">'
     if FG in body:                       # karakter var: arka plan / ön plan ayrı katman (alan derinliği için)
         bg, fg = body.split(FG, 1)
-        return f'{g}{bg}</g><!--FG z={zoom:.3f}-->{g}{fg.replace(FG, "")}</g>'
+        m = re.search(r"<!--FLOOR ([\d.]+)-->", fg)
+        floor = 960 - cy * zoom + sy + float(m.group(1)) * zoom if m else 9999
+        return f'{g}{bg}</g><!--FG z={zoom:.3f} f={floor:.1f}-->{g}{fg.replace(FG, "")}</g><!--/FG-->'
     return f'{g}{body}</g>'
 
 
 def fig(pose, **kw):
     pose.update(kw)
-    return FG + rig.figure(ARDA, pose, uid="ar", rim=kw.pop("rim", "#7fd8ff"))
+    return FG + f'<!--FLOOR {pose.get("y", 1700)}-->' + rig.figure(ARDA, pose, uid="ar", rim=kw.get("rim", "#7fd8ff"))
 
 
 # ---------------------------------------------------------------- sahneler (u: sahne içi zaman, D: süre, T: mutlak)
@@ -111,7 +113,7 @@ def s_class(u, D, T):
         p = rig.blend(w, rig.idle(T, emotion="worried"), e)
         p = rig.look_turn(p, T, T - u + stop + 0.25, 0.7)                  # çaya doğru döner
     p["blink"] = p.get("blink") or rig.blinker(T, 0.7)
-    body = sets.classroom(T) + fig(p, x=x, y=1800, sc=sc)
+    body = sets.classroom(T) + fig(p, x=x, y=1800, sc=sc, rim="#ffd58a")
     return cam(body, rig.lerp(1.05, 1.15, k), 540, 1100, t=T), ""
 
 
@@ -167,7 +169,7 @@ def s_end(u, D, T):
     p.update(mouth=0.35 + 0.15 * math.sin(T * 9))
     glow = rig._ease((u - 0.6) / 0.6)
     flick = (lambda i, tt: 0.15 if i in (2, 3) else 1.0)
-    body = sets.corridor(T, flick) + sets.figure_shadow(540, 905, 0.5, glow) + fig(p, x=380, y=1560, sc=0.72)
+    body = sets.corridor(T, flick) + sets.figure_shadow(540, 905, 0.5, glow) + fig(p, x=380, y=1560, sc=0.72, rim="#ff5a6a")
     over = f'<rect width="1080" height="1920" fill="#ff1e3c" opacity="{0.14 * glow:.2f}"/>'
     shake = 12 * math.exp(-u * 3)
     return cam(body, rig.lerp(2.6, 2.9, rig._ease(u / D)), 425, 1010, shake, T), over
@@ -176,6 +178,9 @@ def s_end(u, D, T):
 FUNCS = {"hook": s_hook, "class": s_class, "tea": s_tea, "call": s_call, "walk": s_walk,
          "locker": s_locker, "bell": s_bell, "end": s_end}
 NIGHT = {"hook", "call", "walk", "end", "locker", "bell"}
+# sahne ışığı: karaktere uygulanan renk (çarpan) ve cilalı zemin yansıması var mı
+LIGHT = {"hook": ((0.86, 0.9, 1.06), True), "class": ((1.05, 1.0, 0.9), False), "call": ((0.76, 0.84, 1.05), True),
+         "walk": ((0.76, 0.84, 1.05), True), "end": ((0.95, 0.72, 0.86), True)}
 
 
 def frame_svg(args):
@@ -184,7 +189,8 @@ def frame_svg(args):
     key, t0, d = next(((k, a, b) for k, a, b in plan if a <= T < a + b), plan[-1])
     u = min(max(0.0, T - t0), d)
     body, over = FUNCS[key](u, d, T)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">'
+    (lr, lg, lb), gloss = LIGHT.get(key, ((1, 1, 1), False))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><!--LIGHT {lr} {lg} {lb} {int(gloss)}-->'
            f'<rect width="1080" height="1920" fill="#05050d"/>{body}'
            f'{cartoon2.atmosphere(key in NIGHT, "at")}{over}</svg>')
     return svg
@@ -196,14 +202,35 @@ def _png(svg):
 
 def compose(svg, frame=0):
     """SVG -> son kare: arka plan bulanıklığı (alan derinliği) + ışık parlaması (bloom) + hafif renk ayarı."""
-    m = re.search(r"<!--FG z=([\d.]+)-->", svg)
+    m = re.search(r"<!--FG z=([\d.]+) f=([\d.]+)-->", svg)
     if m:
         head, rest = svg.split(m.group(0), 1)
-        start = head.index("<rect")                          # <svg ...> açılışından sonrası
-        top = head[:start]
-        blur = min(max((float(m.group(1)) - 1.0) * 4.5, 1.5), 7.0)
+        fgpart, over = rest.split("<!--/FG-->", 1)
+        top = head[:head.index("<rect")]                     # <svg ...> açılışı
+        zoom, floor = float(m.group(1)), float(m.group(2))
+        blur = min(max((zoom - 1.0) * 4.5, 1.5), 7.0)
         img = _png(head + "</svg>").filter(ImageFilter.GaussianBlur(blur))
-        img.alpha_composite(_png(top + rest))
+        fg = np.asarray(_png(top + fgpart + "</svg>")).astype(np.float32)
+        lm = re.search(r"<!--LIGHT ([\d.]+) ([\d.]+) ([\d.]+) (\d)-->", svg)
+        tint = np.array([float(lm.group(i)) for i in (1, 2, 3)], np.float32) if lm else np.ones(3, np.float32)
+        gloss = bool(lm and lm.group(4) == "1")
+        # sahne ışığı: renk çarpanı + ayaklara doğru koyulaşma (zeminden yansıyan ışık azdır)
+        ys = np.arange(1920, dtype=np.float32)[:, None]
+        h = 420 * zoom
+        ground = 1 - 0.2 * np.clip((ys - (floor - h)) / h, 0, 1)
+        fg[..., :3] = np.clip(fg[..., :3] * tint * ground[..., None], 0, 255)
+        if gloss and floor < 1880:                           # cilalı zeminde ayna yansıması
+            f = int(floor)
+            H = min(f, 1920 - f, int(900 * zoom))
+            refl = np.zeros_like(fg)
+            part = fg[f - H:f][::-1].copy()
+            fade = np.clip(1 - np.arange(H, dtype=np.float32) / (H * 0.55), 0, 1)[:, None] * 0.34
+            part[..., 3] *= fade
+            part[..., :3] *= 0.8
+            refl[f:f + H] = part
+            img.alpha_composite(Image.fromarray(refl.astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)))
+        img.alpha_composite(Image.fromarray(fg.astype(np.uint8)))
+        img.alpha_composite(_png(top + over))
     else:
         img = _png(svg)
     a = np.asarray(img.convert("RGB")).astype(np.float32)
