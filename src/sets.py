@@ -4,6 +4,31 @@ corridor(t, flick) → gece okul koridoru: perspektifli dolaplar, karo zemin, ta
                      zeminde ışık yansımaları. flick(i, t) → i. lambanın parlaklığı (0..1).
 """
 import math
+import re
+
+INK = "#1a1528"
+
+
+def _inkify(svg, w=6):
+    """Dış hattı olmayan dolu şekillere mürekkep çizgisi ekler (şeffaf/ışık parçaları hariç)."""
+    return re.sub(r'<(rect|polygon|circle|ellipse|path) (?![^>]*opacity)(?![^>]*stroke=)(?![^>]*fill="none")(?![^>]*url\()',
+                  lambda m: f'<{m.group(1)} stroke="{INK}" stroke-width="{w}" stroke-linejoin="round" ', svg)
+
+
+def dust(t, box, n=34, seed=1, col="#fff4cf"):
+    """Işık hüzmesinde süzülen toz zerreleri. box = (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    out = []
+    for i in range(n):
+        a = math.sin(i * 12.9898 + seed) * 43758.5453
+        b = math.sin(i * 78.233 + seed * 3) * 12345.678
+        fx, fy = a - math.floor(a), b - math.floor(b)
+        x = x0 + (fx * (x1 - x0) + math.sin(t * 0.7 + i) * 18) % (x1 - x0)
+        y = y0 + (fy * (y1 - y0) - t * (10 + 14 * fx)) % (y1 - y0)
+        r = 2 + 4 * fy
+        op = 0.25 + 0.45 * (0.5 + 0.5 * math.sin(t * 2.3 + i * 1.7))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{col}" opacity="{op:.2f}"/>')
+    return "".join(out)
 
 VX, VY = 540, 760          # kaçış noktası
 
@@ -86,7 +111,18 @@ def corridor(t=0.0, flick=default_flick, uid="cr"):
             if k == 5 and side == -1:
                 shade = "#6b2d3d"        # tek kırmızı dolap (hikâye nesnesi)
             s.append(f'<polygon points="{a[0]:.1f},{a[1]:.1f} {b[0]:.1f},{b[1]:.1f} {c[0]:.1f},{c[1]:.1f} {e[0]:.1f},{e[1]:.1f}" '
-                     f'fill="{shade}" stroke="#1a2050" stroke-width="{max(1.5, 6 * (1 - _persp(d0))):.1f}"/>')
+                     f'fill="{shade}" stroke="{INK}" stroke-width="{max(2, 9 * (1 - _persp(d0))):.1f}" stroke-linejoin="round"/>')
+            hl = 0.012
+            q1, q2 = _pt(xw, lk_top + 14, d0 + hl), _pt(xw, lk_top + 14, d1 - hl)
+            s.append(f'<line x1="{q1[0]:.1f}" y1="{q1[1]:.1f}" x2="{q2[0]:.1f}" y2="{q2[1]:.1f}" stroke="#8a9ad8" '
+                     f'stroke-width="{max(1, 6 * (1 - _persp(d0))):.1f}" opacity="0.55" stroke-linecap="round"/>')
+            g1, g2 = _pt(xw, lk_bot - 40, d0), _pt(xw, lk_bot - 40, d1)
+            s.append(f'<polygon points="{g1[0]:.1f},{g1[1]:.1f} {g2[0]:.1f},{g2[1]:.1f} {c[0]:.1f},{c[1]:.1f} {e[0]:.1f},{e[1]:.1f}" '
+                     f'fill="#0b0d26" opacity="0.35"/>')
+            # numara etiketi
+            nx, ny = _pt(xw, lk_top + 170, (d0 + d1) / 2)
+            nw = max(1.5, 26 * (1 - _persp(d0)))
+            s.append(f'<rect x="{nx - nw:.1f}" y="{ny - nw * 0.4:.1f}" width="{nw * 2:.1f}" height="{nw * 0.8:.1f}" rx="2" fill="#d8dcf0" opacity="0.75"/>')
             # havalandırma çizgileri + kulp
             for v in range(3):
                 yy = lk_top + 70 + v * 26
@@ -111,7 +147,25 @@ def corridor(t=0.0, flick=default_flick, uid="cr"):
                      f'fill="url(#lg{uid})" opacity="{0.35 * br:.2f}"/>')
     # duvardaki ilan panosu
     p = [_pt(R, 620, 0.10), _pt(R, 620, 0.16), _pt(R, 880, 0.16), _pt(R, 880, 0.10)]
-    s.append('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in p) + '" fill="#e9d9b0" opacity="0.85"/>')
+    s.append('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in p) + f'" fill="#e9d9b0" stroke="{INK}" stroke-width="6"/>')
+    # duvar-zemin birleşiminde yumuşak gölge
+    for xw in (L, R):
+        a, b = _pt(xw, bot, 0), _pt(xw, bot, far)
+        s.append(f'<line x1="{a[0]:.0f}" y1="{a[1] - 30:.0f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#05061a" stroke-width="70" opacity="0.35"/>')
+    # yerde unutulmuş eşyalar: dağılmış kâğıtlar + devrilmiş çanta (herkes bir anda kaybolmuş)
+    papers = [(250, 1560, -18), (330, 1610, 24), (760, 1500, 8), (690, 1640, -30), (470, 1380, 15)]
+    for i, (x, y, r) in enumerate(papers):
+        k = 1 - _persp((1700 - y) / 2600)
+        s.append(f'<g transform="translate({x},{y}) rotate({r}) scale({k:.2f},{k * 0.45:.2f})">'
+                 f'<rect x="-46" y="-60" width="92" height="120" fill="#f1ede2" stroke="{INK}" stroke-width="7"/>'
+                 + "".join(f'<line x1="-30" y1="{-36 + j * 20}" x2="30" y2="{-36 + j * 20}" stroke="#9aa0c0" stroke-width="5"/>' for j in range(4))
+                 + '</g>')
+    s.append(f'<g transform="translate(170,1520) rotate(-74) scale(0.9)">'
+             f'<rect x="-70" y="-60" width="140" height="120" rx="34" fill="#c9434b" stroke="{INK}" stroke-width="10"/>'
+             f'<rect x="-50" y="0" width="100" height="48" rx="12" fill="#a8353d" stroke="{INK}" stroke-width="7"/>'
+             f'<path d="M -40 -60 Q 0 -110 40 -60" fill="none" stroke="{INK}" stroke-width="20"/>'
+             f'<path d="M -40 -60 Q 0 -110 40 -60" fill="none" stroke="#c9434b" stroke-width="10"/></g>')
+    s.append(dust(t, (240, 120, 840, 1500), n=40, seed=3))
     return "".join(s)
 
 
@@ -141,20 +195,28 @@ def classroom(t=0.0, flick=default_flick, uid="cl", board="18 ARALIK"):
         s.append(f'<line x1="0" y1="{y}" x2="1080" y2="{y}" stroke="#3a2a20" stroke-width="{1 + k * 0.5:.1f}" opacity="0.5"/>')
     s.append('<rect y="1050" width="1080" height="34" fill="#6d7a96"/>')   # süpürgelik
     # tahta
-    s.append('<rect x="150" y="330" width="780" height="420" rx="10" fill="#6b4a32"/>'
+    s.append('<rect x="150" y="330" width="780" height="420" rx="10" fill="#6b4a32" stroke="#1a1528" stroke-width="10"/>'
              '<rect x="170" y="350" width="740" height="380" rx="6" fill="#244a3a"/>'
              '<rect x="170" y="730" width="740" height="18" fill="#8a6a50"/>'
              f'<text x="540" y="470" text-anchor="middle" font-family="Caveat" font-size="96" fill="#f2f2e8" opacity="0.9">{board}</text>'
              '<text x="540" y="580" text-anchor="middle" font-family="Caveat" font-size="64" fill="#f2f2e8" opacity="0.7">Ödev: sayfa 47</text>'
              '<rect x="240" y="736" width="40" height="10" rx="4" fill="#ffffff"/>')
+    # duvar haritası (sol üst köşe, tahtanın solu)
+    s.append(_inkify('<rect x="-20" y="380" width="150" height="230" rx="4" fill="#e9dcb8"/>'
+                     '<path d="M 10 430 Q 40 410 70 440 Q 100 430 110 470 Q 80 500 90 540 Q 50 560 30 520 Q 0 500 10 430 Z" fill="#8fbf8a"/>', 7))
+    s.append('<rect x="-20" y="380" width="150" height="230" fill="#4a90c0" opacity="0.15"/>')
     # duvar saati: 08:12'de
-    s.append('<circle cx="540" cy="200" r="70" fill="#fbf8f0" stroke="#2a2a3a" stroke-width="10"/>'
+    s.append('<circle cx="540" cy="200" r="70" fill="#fbf8f0" stroke="#1a1528" stroke-width="12"/>'
              '<line x1="540" y1="200" x2="540" y2="150" stroke="#2a2a3a" stroke-width="9" stroke-linecap="round" transform="rotate(66 540 200)"/>'
              '<line x1="540" y1="200" x2="540" y2="160" stroke="#2a2a3a" stroke-width="6" stroke-linecap="round" transform="rotate(72 540 200)"/>'
              '<line x1="540" y1="200" x2="540" y2="140" stroke="#ff5a5a" stroke-width="3" transform="rotate(%d 540 200)"/>' % (int(t * 6) * 6 % 360))
     # pencereler (sağ) + güneş hüzmeleri
     for x in (960, ):
-        s.append(f'<rect x="{x}" y="260" width="140" height="560" fill="#ffe9b0"/>'
+        s.append(f'<rect x="{x}" y="260" width="140" height="560" fill="#bfe3f2"/>'
+                 f'<circle cx="{x + 90}" cy="420" r="90" fill="#6fae5a"/><circle cx="{x + 40}" cy="470" r="70" fill="#5c9a4c"/>'
+                 f'<rect x="{x + 70}" y="480" width="22" height="200" fill="#6b4a32"/>'
+                 f'<rect x="{x}" y="620" width="140" height="200" fill="#8fc07a"/>'
+                 f'<rect x="{x}" y="260" width="140" height="560" fill="#fff3c4" opacity="0.35"/>'
                  f'<rect x="{x}" y="260" width="140" height="560" fill="none" stroke="#e8e2d0" stroke-width="16"/>'
                  f'<line x1="{x}" y1="540" x2="{x + 140}" y2="540" stroke="#e8e2d0" stroke-width="12"/>')
     s.append(f'<polygon points="960,260 1080,260 600,1500 120,1500" fill="url(#sun{uid})"/>')
@@ -165,22 +227,33 @@ def classroom(t=0.0, flick=default_flick, uid="cl", board="18 ARALIK"):
     for y, sc in rows:
         for cx in (200, 540, 880):
             w, h = 260 * sc, 34 * sc
-            s.append(f'<g transform="translate({cx},{y})">'
+            # sıranın arkasındaki sandalye
+            s.append(_inkify(f'<g transform="translate({cx},{y - 30 * sc:.0f}) scale({sc:.2f})">'
+                             f'<rect x="-80" y="-120" width="160" height="80" rx="14" fill="#2f6e8f"/>'
+                             f'<rect x="-70" y="-40" width="12" height="70" fill="#5a5f70"/>'
+                             f'<rect x="58" y="-40" width="12" height="70" fill="#5a5f70"/></g>', 7))
+            s.append(_inkify(f'<g transform="translate({cx},{y})">'
                      f'<rect x="{-w / 2:.0f}" y="0" width="{w:.0f}" height="{h:.0f}" rx="6" fill="#c89a6a"/>'
                      f'<rect x="{-w / 2:.0f}" y="{h:.0f}" width="{w:.0f}" height="{10 * sc:.0f}" fill="#8a6440"/>'
                      f'<rect x="{-w / 2 + 14 * sc:.0f}" y="{h:.0f}" width="{12 * sc:.0f}" height="{150 * sc:.0f}" fill="#5a5f70"/>'
-                     f'<rect x="{w / 2 - 26 * sc:.0f}" y="{h:.0f}" width="{12 * sc:.0f}" height="{150 * sc:.0f}" fill="#5a5f70"/></g>')
+                     f'<rect x="{w / 2 - 26 * sc:.0f}" y="{h:.0f}" width="{12 * sc:.0f}" height="{150 * sc:.0f}" fill="#5a5f70"/>'
+                     f'<rect x="{-w / 2 + 8:.0f}" y="3" width="{w - 16:.0f}" height="{5 * sc:.0f}" rx="2" fill="#e8c090"/></g>', 6 * sc + 2))
             col = bag_cols[bi % len(bag_cols)]
             bi += 1
             bx = cx + (40 if bi % 2 else -50) * sc
-            s.append(f'<g transform="translate({bx:.0f},{y - 70 * sc:.0f}) scale({sc:.2f})">'
+            s.append(_inkify(f'<g transform="translate({bx:.0f},{y - 70 * sc:.0f}) scale({sc:.2f})">'
                      f'<rect x="-48" y="0" width="96" height="74" rx="22" fill="{col}"/>'
                      f'<rect x="-34" y="30" width="68" height="34" rx="10" fill="#000000" opacity="0.18"/>'
-                     f'<path d="M -26 0 Q 0 -30 26 0" fill="none" stroke="{col}" stroke-width="8"/></g>')
+                     f'<rect x="-40" y="4" width="80" height="22" rx="10" fill="{col}"/>'
+                     f'<circle cx="0" cy="26" r="5" fill="#d8c070"/>'
+                     f'<path d="M -26 0 Q 0 -30 26 0" fill="none" stroke="{INK}" stroke-width="16"/>'
+                     f'<path d="M -26 0 Q 0 -30 26 0" fill="none" stroke="{col}" stroke-width="8"/></g>', 7))
     # öğretmen masası + buharı tüten çay
-    s.append('<rect x="660" y="880" width="380" height="40" rx="8" fill="#7a5638"/>'
-             '<rect x="680" y="920" width="340" height="150" fill="#5e4129"/>')
+    s.append(_inkify('<rect x="680" y="920" width="340" height="150" fill="#5e4129"/>'
+                     '<rect x="700" y="940" width="140" height="56" rx="6" fill="#6e4d31"/>'
+                     '<rect x="660" y="880" width="380" height="40" rx="8" fill="#7a5638"/>', 8))
     s.append(tea(860, 878, 0.55, t, uid + "t"))
+    s.append(dust(t, (260, 300, 960, 1300), n=36, seed=7, col="#fff6d8"))
     return "".join(s)
 
 
@@ -195,20 +268,26 @@ def tea(x, y, sc, t, uid="te"):
                   f'{sx + 10 * math.sin(ph + 2):.1f} -370" fill="none" stroke="#ffffff" stroke-width="12" '
                   f'stroke-linecap="round" opacity="{op:.2f}"/>')
     return (f'<g transform="translate({x},{y}) scale({sc})">{steam}'
-            f'<ellipse cx="0" cy="0" rx="120" ry="24" fill="#e9e4da"/><ellipse cx="0" cy="-6" rx="80" ry="14" fill="#c9c2b4"/>'
+            f'<ellipse cx="0" cy="0" rx="120" ry="24" fill="#e9e4da" stroke="{INK}" stroke-width="7"/><ellipse cx="0" cy="-6" rx="80" ry="14" fill="#c9c2b4"/>'
             f'<path d="M -55 -180 Q -70 -110 -38 -70 Q -60 -30 -45 -8 L 45 -8 Q 60 -30 38 -70 Q 70 -110 55 -180 Z" '
             f'fill="#b5461f" opacity="0.92"/>'
             f'<path d="M -55 -180 Q -70 -110 -38 -70 Q -60 -30 -45 -8 L 45 -8 Q 60 -30 38 -70 Q 70 -110 55 -180 Z" '
             f'fill="none" stroke="#ffffff" stroke-width="5" opacity="0.6"/>'
             f'<ellipse cx="0" cy="-180" rx="55" ry="10" fill="#ffffff" opacity="0.5"/>'
-            f'<path d="M -40 -160 Q -50 -110 -26 -76" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.5"/></g>')
+            f'<path d="M -40 -160 Q -50 -110 -26 -76" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.5"/>'
+            f'<path d="M -55 -180 Q -70 -110 -38 -70 Q -60 -30 -45 -8 L 45 -8 Q 60 -30 38 -70 Q 70 -110 55 -180" '
+            f'fill="none" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>'
+            f'<ellipse cx="0" cy="-180" rx="55" ry="10" fill="none" stroke="{INK}" stroke-width="6"/>'
+            f'<path d="M 40 -150 Q 48 -110 30 -80" fill="none" stroke="#7a2a10" stroke-width="12" opacity="0.5"/></g>')
 
 
 # ---------------------------------------------------------------- yakın planlar
 def tea_closeup(t=0.0, uid="tc"):
     return ('<rect width="1080" height="1920" fill="#3a2a22"/>'
             '<rect y="1150" width="1080" height="770" fill="#6e4b31"/>'
-            '<rect y="1150" width="1080" height="16" fill="#8d6646"/>'
+            '<rect x="120" y="260" width="360" height="520" rx="8" fill="#4d3a30" stroke="#1a1528" stroke-width="10"/>'
+            '<rect x="140" y="280" width="320" height="480" fill="#ffe3a8" opacity="0.25"/>'
+            '<rect y="1150" width="1080" height="16" fill="#8d6646" stroke="#1a1528" stroke-width="8"/>'
             '<ellipse cx="540" cy="1000" rx="600" ry="500" fill="#ffd38a" opacity="0.10"/>'
             + tea(540, 1330, 2.2, t, uid))
 
@@ -219,12 +298,14 @@ def phone_closeup(t=0.0, message="Arkanı dönme.", sender="Annem", uid="pc", ty
             f'<stop offset="1" stop-color="#7ff0e8" stop-opacity="0"/></radialGradient></defs>'
             '<rect width="1080" height="1920" fill="#0b0b18"/>'
             f'<circle cx="540" cy="960" r="760" fill="url(#pg{uid})"/>'
-            '<rect x="250" y="420" width="580" height="1100" rx="70" fill="#16141e"/>'
+            '<rect x="250" y="420" width="580" height="1100" rx="70" fill="#16141e" stroke="#3a3650" stroke-width="12"/>'
+            '<rect x="236" y="600" width="14" height="120" rx="6" fill="#3a3650"/>'
             '<rect x="278" y="450" width="524" height="1040" rx="50" fill="#0f1a24"/>'
             '<rect x="470" y="470" width="140" height="30" rx="15" fill="#16141e"/>'
             f'<text x="540" y="600" text-anchor="middle" font-family="Baloo 2" font-weight="bold" font-size="46" fill="#ffffff">{sender}</text>'
             '<text x="540" y="650" text-anchor="middle" font-family="Baloo 2" font-size="32" fill="#7d8ca0">şimdi</text>'
-            '<rect x="310" y="760" width="460" height="130" rx="36" fill="#2b3a4c"/>'
+            '<rect x="310" y="760" width="460" height="130" rx="36" fill="#2b3a4c" stroke="#7ff0e8" stroke-width="3"/>'
+            '<path d="M 330 880 L 310 920 L 370 888 Z" fill="#2b3a4c"/>'
             f'<text x="340" y="842" font-family="Baloo 2" font-weight="bold" font-size="52" fill="#ffffff">{shown}</text>')
 
 
@@ -234,20 +315,21 @@ def locker_closeup(t=0.0, open_=0.0, uid="lc"):
     buzz = math.sin(t * 70) * 6 if open_ > 0.5 else 0
     inside = (f'<rect x="260" y="300" width="560" height="1400" fill="#1a0f14"/>'
               f'<rect x="300" y="760" width="480" height="18" fill="#3a2a30"/>'
-              f'<g transform="translate({540 + buzz:.1f},700) rotate(-8)"><rect x="-70" y="-130" width="140" height="250" rx="22" fill="#16141e"/>'
+              f'<g transform="translate({540 + buzz:.1f},700) rotate(-8)"><rect x="-70" y="-130" width="140" height="250" rx="22" fill="#16141e" stroke="#3a3650" stroke-width="8"/>'
               f'<rect x="-58" y="-116" width="116" height="222" rx="14" fill="#7ff0e8"/>'
               f'<rect x="-40" y="-60" width="80" height="14" rx="7" fill="#ffffff" opacity="0.8"/></g>'
               f'<circle cx="540" cy="700" r="260" fill="#7ff0e8" opacity="{0.18 * open_:.2f}"/>')
-    door = (f'<g><rect x="260" y="300" width="{w:.0f}" height="1400" fill="#7a2a3a" stroke="#4a1622" stroke-width="10"/>'
+    door = (f'<g><rect x="260" y="300" width="{w:.0f}" height="1400" fill="#7a2a3a" stroke="{INK}" stroke-width="14"/>'
+            f'<rect x="276" y="316" width="{max(10, w - 32):.0f}" height="20" fill="#9a4050"/>'
             + "".join(f'<rect x="{300 + i * 0}" y="{380 + i * 40}" width="{max(10, w - 80):.0f}" height="14" rx="7" fill="#4a1622"/>'
                       for i in range(5))
-            + f'<rect x="{260 + w - 70:.0f}" y="960" width="24" height="110" rx="12" fill="#d8d8e8"/>'
+            + f'<rect x="{260 + w - 70:.0f}" y="960" width="24" height="110" rx="12" fill="#d8d8e8" stroke="{INK}" stroke-width="7"/>'
             f'<rect x="300" y="620" width="{max(10, w - 80):.0f}" height="90" rx="8" fill="#f2efe8" opacity="0.9"/>'
             f'<text x="{260 + w / 2:.0f}" y="685" text-anchor="middle" font-family="Anton" font-size="64" fill="#2a1520" '
             f'opacity="{1 - open_:.2f}">ARDA 1147</text></g>')
     return ('<rect width="1080" height="1920" fill="#202650"/>'
-            '<rect x="0" y="300" width="250" height="1400" fill="#36468e" stroke="#1a2050" stroke-width="10"/>'
-            '<rect x="830" y="300" width="250" height="1400" fill="#3d4f9e" stroke="#1a2050" stroke-width="10"/>'
+            '<rect x="0" y="300" width="250" height="1400" fill="#36468e" stroke="#1a1528" stroke-width="14"/>'
+            '<rect x="830" y="300" width="250" height="1400" fill="#3d4f9e" stroke="#1a1528" stroke-width="14"/>'
             + inside + door)
 
 
@@ -257,9 +339,12 @@ def speaker_closeup(t=0.0, talking=1.0, uid="sp"):
                     f'opacity="{max(0.0, talking * (0.9 - k * 0.25) * (0.6 + 0.4 * math.sin(t * 12 - k))):.2f}"/>'
                     for k in range(3))
     return ('<rect width="1080" height="1920" fill="#232a5c"/>'
-            '<rect y="0" width="1080" height="120" fill="#151a40"/>'
+            '<rect y="0" width="1080" height="120" fill="#151a40" stroke="#1a1528" stroke-width="10"/>'
+            '<rect x="420" y="0" width="12" height="700" fill="#5a5f70" stroke="#1a1528" stroke-width="6"/>'
+            '<rect x="528" y="0" width="12" height="700" fill="#5a5f70" stroke="#1a1528" stroke-width="6"/>'
             '<g transform="rotate(-6 540 960)">'
-            '<rect x="250" y="700" width="460" height="520" rx="40" fill="#e8e4d8"/>'
+            '<rect x="250" y="700" width="460" height="520" rx="40" fill="#e8e4d8" stroke="#1a1528" stroke-width="14"/>'
+            '<rect x="270" y="714" width="420" height="20" rx="10" fill="#ffffff" opacity="0.6"/>'
             '<rect x="290" y="740" width="380" height="440" rx="24" fill="#2a2a34"/>'
             + "".join(f'<circle cx="{330 + (i % 6) * 60}" cy="{790 + (i // 6) * 60}" r="14" fill="#14141a"/>' for i in range(42))
             + '</g>' + waves

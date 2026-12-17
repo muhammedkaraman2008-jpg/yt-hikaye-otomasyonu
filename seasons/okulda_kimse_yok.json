@@ -3,9 +3,9 @@
   "logline": "Arda bir sabah okula gelir ve 1200 öğrencili okulda kimse yoktur; çaylar hâlâ sıcak, çantalar sıralarda. Hoparlörden kendi sesi onu 3. kata çağırır. Okul her gece 03:17'de baştan başlayan bir döngüye hapsolmuştur ve çıkış yolunu bilen tek kişi, yarının Arda'sıdır.",
   "art": "v3",
   "characters": [
-    {"name": "Arda", "role": "Boş okulda uyanan, hikâyeyi anlatan 15 yaşındaki lise öğrencisi", "skin": "light", "hair_style": "bowl", "hair_color": "black", "top_color": "navy", "accessory": "none"},
-    {"name": "Defne", "role": "Okulda saklanan, 2009'dan beri döngüde kalmış ama hiç yaşlanmamış gizemli kız", "skin": "medium", "hair_style": "long", "hair_color": "red", "top_color": "green", "accessory": "none"},
-    {"name": "Rıza Amca", "role": "Okulun yaşlı hademesi; döngünün kurallarını bilen ama hep yarım konuşan tek yetişkin", "skin": "tan", "hair_style": "bald", "hair_color": "brown", "top_color": "yellow", "accessory": "mustache"}
+    {"name": "Arda", "role": "Boş okulda uyanan, hikâyeyi anlatan 15 yaşındaki lise öğrencisi", "skin": "light", "hair_style": "bowl", "hair_color": "black", "top_color": "navy", "accessory": "none", "iris": "#6b4a2e"},
+    {"name": "Defne", "role": "Okulda saklanan, 2009'dan beri döngüde kalmış ama hiç yaşlanmamış gizemli kız", "skin": "medium", "hair_style": "long", "hair_color": "red", "top_color": "green", "accessory": "none", "iris": "#3f8a5c"},
+    {"name": "Rıza Amca", "role": "Okulun yaşlı hademesi; döngünün kurallarını bilen ama hep yarım konuşan tek yetişkin", "skin": "tan", "hair_style": "bald", "hair_color": "brown", "top_color": "yellow", "accessory": "mustache", "iris": "#5a3a22"}
   ],
   "rules": [
     "Okul her gece 03:17'de sıfırlanır; çaylar yine sıcak, çantalar yine yerinde olur.",

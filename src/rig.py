@@ -18,6 +18,7 @@ import math
 import re
 
 from . import cartoon2 as c2
+from . import toon
 from .cartoon import HAIR_COLORS, SKINS, TOP_COLORS, _shade, _hair_back, _hair_front, _accessory
 
 INK = c2.INK
@@ -52,37 +53,58 @@ def blend(p1, p2, t):
 
 
 # ---------------------------------------------------------------- parçalar
-def _limb(x, y, a1, l1, a2, l2, w1, w2, col, col_d):
-    """Kalçadan / omuzdan aşağı inen iki parçalı uzuv. Açılar derece, 0 = dümdüz aşağı, + = ileri (sağa)."""
+def _limb(x, y, a1, l1, a2, l2, w1, w2, col, col_d, cuff=None):
+    """Kalçadan / omuzdan aşağı inen iki parçalı uzuv. Açılar derece, 0 = dümdüz aşağı, + = ileri (sağa).
+    Düz renk + sert gölge şeridi + kalın mürekkep hat; cuff verilirse bilekte / paçada katlanmış bant."""
     r1 = math.radians(a1)
     kx, ky = x + math.sin(r1) * l1, y + math.cos(r1) * l1
     r2 = math.radians(a1 + a2)
     ex, ey = kx + math.sin(r2) * l2, ky + math.cos(r2) * l2
-    s = (f'<path d="M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f} L {ex:.1f} {ey:.1f}" stroke="#1a1528" stroke-width="{w1 + 20}" '
-         f'stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    seg = f"M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f} L {ex:.1f} {ey:.1f}"
+    light = _shade(col, 1.22)
+    s = (f'<path d="{seg}" stroke="{INK}" stroke-width="{w1 + 20}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
          f'<path d="M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f}" stroke="{col}" stroke-width="{w1}" stroke-linecap="round" fill="none"/>'
          f'<path d="M {kx:.1f} {ky:.1f} L {ex:.1f} {ey:.1f}" stroke="{col}" stroke-width="{w2}" stroke-linecap="round" fill="none"/>'
-         f'<path d="M {x + 9:.1f} {y + 6:.1f} L {kx + 9:.1f} {ky:.1f} L {ex + 8:.1f} {ey - 6:.1f}" stroke="#ffffff" '
-         f'stroke-width="{w2 * 0.16:.0f}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.18"/>'
-         # gölge tarafı (arka kenar)
-         f'<path d="M {x - 4:.1f} {y:.1f} L {kx - 6:.1f} {ky:.1f} L {ex - 6:.1f} {ey:.1f}" stroke="{col_d}" '
-         f'stroke-width="{w2 * 0.35:.0f}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>')
+         # gölge tarafı (sert)
+         f'<path d="M {x + w2 * 0.28:.1f} {y:.1f} L {kx + w2 * 0.28:.1f} {ky:.1f} L {ex + w2 * 0.26:.1f} {ey:.1f}" stroke="{col_d}" '
+         f'stroke-width="{w2 * 0.36:.0f}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+         # ışık tarafı
+         f'<path d="M {x - w2 * 0.26:.1f} {y + 10:.1f} L {kx - w2 * 0.26:.1f} {ky:.1f}" stroke="{light}" '
+         f'stroke-width="{w2 * 0.14:.0f}" stroke-linecap="round" fill="none"/>'
+         # dirsek / diz kırışığı
+         f'<path d="M {kx - w2 * 0.3:.1f} {ky - 4:.1f} Q {kx:.1f} {ky + 8:.1f} {kx + w2 * 0.2:.1f} {ky - 2:.1f}" '
+         f'stroke="{_shade(col, 0.5)}" stroke-width="5" stroke-linecap="round" fill="none"/>')
+    if cuff:
+        ux, uy = math.sin(r2), math.cos(r2)
+        cx0, cy0 = ex - ux * 26, ey - uy * 26
+        band = f"M {cx0:.1f} {cy0:.1f} L {ex - ux * 2:.1f} {ey - uy * 2:.1f}"
+        s += (f'<path d="{band}" stroke="{INK}" stroke-width="{w2 + 22}" stroke-linecap="round" fill="none"/>'
+              f'<path d="{band}" stroke="{cuff}" stroke-width="{w2 + 6}" stroke-linecap="round" fill="none"/>'
+              f'<path d="M {cx0 + uy * (w2 * 0.2):.1f} {cy0 - ux * (w2 * 0.2):.1f} L {ex + uy * (w2 * 0.2):.1f} {ey - ux * (w2 * 0.2):.1f}" '
+              f'stroke="{_shade(cuff, 0.75)}" stroke-width="{w2 * 0.3:.0f}" stroke-linecap="round" fill="none"/>')
     return s, (ex, ey), a1 + a2
 
 
 def _shoe(x, y, ang):
     return (f'<g transform="translate({x:.1f},{y:.1f}) rotate({ang * 0.6:.1f})">'
-            f'<path d="M -30 -20 Q -34 14 0 16 L 58 16 Q 74 10 62 -8 Q 40 -18 24 -26 Z" fill="#f2efe8" stroke="#1a1528" stroke-width="10" stroke-linejoin="round"/>'
-            f'<rect x="-32" y="8" width="98" height="11" rx="5" fill="#bdb6a8"/>'
-            f'<path d="M -4 -18 L 18 -8" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/></g>')
+            f'<path d="M -38 -28 Q -44 8 -34 12 L 78 12 Q 96 8 88 -10 Q 66 -26 34 -32 Q 0 -44 -38 -28 Z" '
+            f'fill="#f6f3ec" stroke="{INK}" stroke-width="10" stroke-linejoin="round"/>'
+            f'<path d="M 40 -30 Q 70 -22 86 -8 L 88 -2 Q 60 -10 36 -12 Z" fill="#d8d1c4"/>'
+            f'<path d="M -6 -10 Q 24 -2 52 -18" fill="none" stroke="#e8505b" stroke-width="9" stroke-linecap="round"/>'
+            f'<path d="M 6 -34 L 14 -22 M 22 -36 L 28 -24" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+            f'<path d="M -44 6 L 94 6 Q 98 26 80 26 L -34 26 Q -48 24 -44 6 Z" fill="#c9c1b2" '
+            f'stroke="{INK}" stroke-width="9" stroke-linejoin="round"/></g>')
 
 
 def _hand(x, y, ang, skin):
-    d = _shade(skin, 0.8)
+    d = _shade(skin, 0.78)
     return (f'<g transform="translate({x:.1f},{y:.1f}) rotate({-ang:.1f})">'
-            f'<ellipse cx="0" cy="8" rx="24" ry="27" fill="{skin}" stroke="#1a1528" stroke-width="9"/>'
-            f'<ellipse cx="18" cy="0" rx="9" ry="15" fill="{skin}" stroke="#1a1528" stroke-width="8" transform="rotate(30 18 0)"/>'
-            f'<path d="M -12 22 Q 0 30 14 20" fill="none" stroke="{d}" stroke-width="4" stroke-linecap="round"/></g>')
+            f'<path d="M -26 -6 Q -32 32 -2 38 Q 28 36 27 0 Q 24 -22 0 -22 Q -22 -22 -26 -6 Z" fill="{skin}" '
+            f'stroke="{INK}" stroke-width="9" stroke-linejoin="round"/>'
+            f'<path d="M 14 -4 Q 14 24 26 4" fill="{d}"/>'
+            f'<ellipse cx="22" cy="-2" rx="10" ry="16" fill="{skin}" stroke="{INK}" stroke-width="8" transform="rotate(32 22 -2)"/>'
+            f'<path d="M -12 26 L -10 36 M 2 28 L 2 38" stroke="{_shade(skin, 0.6)}" stroke-width="4" stroke-linecap="round"/></g>'
+            )
 
 
 def _phone(x, y, ang, lit):
@@ -101,7 +123,7 @@ def _outline(svg, w=11):
                   lambda m: f'<{m.group(1)} stroke="#1a1528" stroke-width="{w}" stroke-linejoin="round" ', svg)
 
 
-def _face(c, pose, uid, skin, hair, rim):
+def _face_v3(c, pose, uid, skin, hair, rim):
     """Kafa (0,0 merkezli). turn: -1..1 arası yüz özelliklerini yana kaydırır (3/4 görünüm hissi)."""
     turn = pose.get("turn", 0.0)
     emo = pose.get("emotion", "neutral")
@@ -167,10 +189,11 @@ def figure(c, pose, uid="r", rim="#7fd8ff"):
 
     # bacaklar: arkadaki önce (sol bacak arka)
     legs = []
-    for side, hip_x in (("l", -38), ("r", 38)):
+    for side, hip_x in (("l", -62), ("r", 62)):
         lift = 1 - pose.get(side + "up", 0) * 0.32     # kameraya doğru yürürken bacağı kaldırma
         s, (ex, ey), ang = _limb(hip_x * 0.6, HIP_Y + bob, pose.get(side + "hip", 0), THIGH * lift, pose.get(side + "kn", 0),
-                                 SHIN * lift, 64, 54, JEAN if side == "r" else _shade(JEAN, 0.85), JEAN_D)
+                                 SHIN * lift, 70, 60, JEAN if side == "r" else _shade(JEAN, 0.85), JEAN_D,
+                                 cuff=_shade(JEAN, 1.35))
         legs.append(s + _shoe(ex, ey - 8, ang))
     p.append(legs[0])
 
@@ -180,27 +203,47 @@ def figure(c, pose, uid="r", rim="#7fd8ff"):
     for side, sx in (("l", -SHOULDER[0]), ("r", SHOULDER[0])):
         col = top_d if side == "l" else _shade(top, 0.9)
         s, (hx, hy), ang = _limb(sx, SHOULDER[1] + 14, pose.get(side + "sh", 0), UPPER_ARM,
-                                 pose.get(side + "el", 0), FOREARM, 54, 48, col, _shade(col, 0.7))
+                                 pose.get(side + "el", 0), FOREARM, 56, 50, col, _shade(col, 0.72),
+                                 cuff=_shade(col, 0.82))
         hand = _hand(hx, hy, ang, skin)
         if side == "r" and pose.get("prop") == "phone":
             hand = _phone(hx, hy, ang, pose.get("lit", 1.0)) + hand
         arms.append(s + hand)
     up.append(arms[0])
-    coat = ('M -118 -590 Q 0 -612 118 -590 Q 150 -560 160 -470 L 168 -330 Q 170 -296 140 -294 '
-            'L -140 -294 Q -170 -296 -168 -330 L -160 -470 Q -150 -560 -118 -590 Z')
-    up.append(f'<clipPath id="cl{uid}"><path d="{coat}"/></clipPath><path d="{coat}" fill="url(#tp{uid})" stroke="#1a1528" stroke-width="15" stroke-linejoin="round"/>'
+    coat = ('M -100 -608 Q 0 -622 100 -608 Q 152 -596 160 -540 L 154 -420 Q 152 -360 162 -308 '
+            'Q 164 -290 146 -288 L -146 -288 Q -164 -290 -162 -308 Q -152 -360 -154 -420 L -160 -540 '
+            'Q -152 -596 -100 -608 Z')
+    sh = _shade(top, 0.74)
+    fold = _shade(top, 0.5)
+    up.append(f'<clipPath id="cl{uid}"><path d="{coat}"/></clipPath><path d="{coat}" fill="{top}"/>'
               f'<g clip-path="url(#cl{uid})">'
-              f'<rect x="-200" y="-330" width="400" height="40" fill="{top_d}" opacity="0.5"/>'
-              f'<path d="M -90 -420 Q 0 -400 90 -420 L 96 -340 L -96 -340 Z" fill="{top_d}" opacity="0.45"/>'
-              f'<path d="M -60 -520 Q -40 -460 -70 -380" fill="none" stroke="{top_d}" stroke-width="5" opacity="0.6"/>'
-              f'<path d="M 120 -620 L 220 -620 L 220 -280 L 150 -280 Q 175 -450 120 -620 Z" fill="{rim}" opacity="0.2"/></g>'
-              f'<rect x="-40" y="-640" width="80" height="70" rx="20" fill="{_shade(skin, 0.78)}"/>'
-              f'<path d="M -120 -600 Q -130 -650 -60 -640 Q 0 -560 60 -640 Q 130 -650 120 -600 Q 60 -560 0 -555 '
-              f'Q -60 -560 -120 -600 Z" fill="{_shade(top, 0.85)}"/>'
-              f'<path d="M -26 -575 L -32 -470" stroke="#f2efe8" stroke-width="7" stroke-linecap="round"/>'
-              f'<path d="M 26 -575 L 32 -470" stroke="#f2efe8" stroke-width="7" stroke-linecap="round"/>')
+              f'<path d="M 74 -640 Q 116 -460 96 -280 L 220 -280 L 220 -640 Z" fill="{sh}"/>'
+              f'<ellipse cx="0" cy="-604" rx="122" ry="40" fill="{sh}"/>'
+              f'<rect x="-200" y="-326" width="400" height="40" fill="{_shade(top, 0.86)}"/>'
+              f'<path d="M -170 -326 L 170 -326" stroke="{INK}" stroke-width="6"/>'
+              + "".join(f'<path d="M {x} -322 L {x} -292" stroke="{_shade(top, 0.68)}" stroke-width="4"/>' for x in range(-140, 150, 22))
+              + f'<path d="M -88 -446 Q 0 -456 88 -446 L 110 -344 L -110 -344 Z" fill="{_shade(top, 0.9)}" stroke="{fold}" stroke-width="6" stroke-linejoin="round"/>'
+              f'<path d="M -88 -446 Q -96 -396 -110 -344 M 88 -446 Q 96 -396 110 -344" fill="none" stroke="{_shade(top, 1.2)}" stroke-width="5" transform="translate(6,0)"/>'
+              f'<path d="M -150 -520 Q -118 -492 -112 -450 M 148 -516 Q 122 -490 118 -452 M -40 -360 Q -10 -350 14 -362" '
+              f'fill="none" stroke="{fold}" stroke-width="5" stroke-linecap="round"/>'
+              f'<path d="M -150 -560 Q -120 -600 -70 -606" fill="none" stroke="{_shade(top, 1.25)}" stroke-width="8" stroke-linecap="round"/>'
+              f'<path d="{coat}" fill="none" stroke="{rim}" stroke-width="22" opacity="0.5" transform="translate(-7,0)" clip-path="url(#rc{uid})"/></g>'
+              f'<clipPath id="rc{uid}"><rect x="130" y="-640" width="100" height="360"/></clipPath>'
+              f'<path d="{coat}" fill="none" stroke="{INK}" stroke-width="15" stroke-linejoin="round"/>'
+              f'<rect x="-38" y="-652" width="76" height="80" rx="20" fill="{_shade(skin, 0.76)}" stroke="{INK}" stroke-width="9"/>'
+              # kapüşon (ensede toplanmış)
+              f'<path d="M -132 -598 Q -156 -684 -52 -672 Q 0 -630 52 -672 Q 156 -684 132 -598 Q 72 -564 0 -560 '
+              f'Q -72 -564 -132 -598 Z" fill="{_shade(top, 0.9)}" stroke="{INK}" stroke-width="11" stroke-linejoin="round"/>'
+              f'<path d="M -70 -640 Q 0 -588 70 -640 Q 0 -606 -70 -640 Z" fill="{_shade(top, 0.45)}"/>'
+              f'<path d="M 60 -666 Q 128 -672 124 -606" fill="none" stroke="{sh}" stroke-width="16" stroke-linecap="round"/>')
+    for dx in (-28, 28):   # ipler
+        x2 = dx * 1.18
+        line = f"M {dx} -580 Q {dx * 1.05:.1f} -530 {x2:.1f} -480"
+        up.append(f'<path d="{line}" stroke="{INK}" stroke-width="14" stroke-linecap="round" fill="none"/>'
+                  f'<path d="{line}" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round" fill="none"/>'
+                  f'<rect x="{x2 - 6:.1f}" y="-484" width="12" height="20" rx="4" fill="#c9c1b2" stroke="{INK}" stroke-width="5"/>')
     up.append(f'<g transform="translate(0,-800) rotate({pose.get("head", 0):.1f} 0 160)">'
-              + _face(c, pose, uid, skin, hair, rim) + '</g>')
+              + toon.face(c, pose, uid, skin, hair, rim) + '</g>')
     up.append(arms[1])
     up.append("</g>")
     p.append(legs[1])

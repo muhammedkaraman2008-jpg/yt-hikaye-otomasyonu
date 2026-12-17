@@ -185,7 +185,7 @@ def _png(svg):
     return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert("RGBA")
 
 
-def compose(svg):
+def compose(svg, frame=0):
     """SVG -> son kare: arka plan bulanıklığı (alan derinliği) + ışık parlaması (bloom) + hafif renk ayarı."""
     m = re.search(r"<!--FG z=([\d.]+)-->", svg)
     if m:
@@ -204,12 +204,16 @@ def compose(svg):
     glow = np.asarray(small.filter(ImageFilter.GaussianBlur(9)).resize((1080, 1920), Image.BILINEAR), np.float32)
     a = 255 - (255 - a) * (255 - glow * 0.55) / 255            # screen karışımı
     a = (a - 128) * 1.06 + 128                                 # biraz kontrast
+    a += _GRAIN[frame % len(_GRAIN)]                            # hareketli ince film greni
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+_GRAIN = [np.random.default_rng(k).normal(0, 4.5, (1920, 1080, 1)).astype(np.float32) for k in range(6)]
 
 
 def draw(args):
     i, plan, out = args
-    compose(frame_svg((i, plan))).save(f"{out}/f{i:05d}.png")
+    compose(frame_svg((i, plan)), i).save(f"{out}/f{i:05d}.png")
 
 
 def pitch(wav):
