@@ -15,6 +15,7 @@ Hareketler (walk, idle, flinch, look_at_phone ...) zamana göre poz üreten fonk
 bunları kare kare SVG'ye çevirir. Yüz detayları cartoon2 (v2) ile aynıdır.
 """
 import math
+import re
 
 from . import cartoon2 as c2
 from .cartoon import HAIR_COLORS, SKINS, TOP_COLORS, _shade, _hair_back, _hair_front, _accessory
@@ -57,8 +58,12 @@ def _limb(x, y, a1, l1, a2, l2, w1, w2, col, col_d):
     kx, ky = x + math.sin(r1) * l1, y + math.cos(r1) * l1
     r2 = math.radians(a1 + a2)
     ex, ey = kx + math.sin(r2) * l2, ky + math.cos(r2) * l2
-    s = (f'<path d="M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f}" stroke="{col}" stroke-width="{w1}" stroke-linecap="round" fill="none"/>'
+    s = (f'<path d="M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f} L {ex:.1f} {ey:.1f}" stroke="#1a1528" stroke-width="{w1 + 11}" '
+         f'stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+         f'<path d="M {x:.1f} {y:.1f} L {kx:.1f} {ky:.1f}" stroke="{col}" stroke-width="{w1}" stroke-linecap="round" fill="none"/>'
          f'<path d="M {kx:.1f} {ky:.1f} L {ex:.1f} {ey:.1f}" stroke="{col}" stroke-width="{w2}" stroke-linecap="round" fill="none"/>'
+         f'<path d="M {x + 9:.1f} {y + 6:.1f} L {kx + 9:.1f} {ky:.1f} L {ex + 8:.1f} {ey - 6:.1f}" stroke="#ffffff" '
+         f'stroke-width="{w2 * 0.16:.0f}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.18"/>'
          # gölge tarafı (arka kenar)
          f'<path d="M {x - 4:.1f} {y:.1f} L {kx - 6:.1f} {ky:.1f} L {ex - 6:.1f} {ey:.1f}" stroke="{col_d}" '
          f'stroke-width="{w2 * 0.35:.0f}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.55"/>')
@@ -67,7 +72,7 @@ def _limb(x, y, a1, l1, a2, l2, w1, w2, col, col_d):
 
 def _shoe(x, y, ang):
     return (f'<g transform="translate({x:.1f},{y:.1f}) rotate({ang * 0.6:.1f})">'
-            f'<path d="M -30 -20 Q -34 14 0 16 L 58 16 Q 74 10 62 -8 Q 40 -18 24 -26 Z" fill="#f2efe8"/>'
+            f'<path d="M -30 -20 Q -34 14 0 16 L 58 16 Q 74 10 62 -8 Q 40 -18 24 -26 Z" fill="#f2efe8" stroke="#1a1528" stroke-width="6" stroke-linejoin="round"/>'
             f'<rect x="-32" y="8" width="98" height="11" rx="5" fill="#bdb6a8"/>'
             f'<path d="M -4 -18 L 18 -8" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/></g>')
 
@@ -75,8 +80,8 @@ def _shoe(x, y, ang):
 def _hand(x, y, ang, skin):
     d = _shade(skin, 0.8)
     return (f'<g transform="translate({x:.1f},{y:.1f}) rotate({-ang:.1f})">'
-            f'<ellipse cx="0" cy="8" rx="24" ry="27" fill="{skin}"/>'
-            f'<ellipse cx="18" cy="0" rx="9" ry="15" fill="{skin}" transform="rotate(30 18 0)"/>'
+            f'<ellipse cx="0" cy="8" rx="24" ry="27" fill="{skin}" stroke="#1a1528" stroke-width="6"/>'
+            f'<ellipse cx="18" cy="0" rx="9" ry="15" fill="{skin}" stroke="#1a1528" stroke-width="5" transform="rotate(30 18 0)"/>'
             f'<path d="M -12 22 Q 0 30 14 20" fill="none" stroke="{d}" stroke-width="4" stroke-linecap="round"/></g>')
 
 
@@ -88,6 +93,12 @@ def _phone(x, y, ang, lit):
             + (f'<rect x="-20" y="-88" width="40" height="9" rx="4" fill="#ffffff" opacity="0.85"/>'
                f'<rect x="-20" y="-72" width="28" height="9" rx="4" fill="#ffffff" opacity="0.6"/>' if lit else "")
             + '</g>')
+
+
+def _outline(svg, w=7):
+    """Saç gibi çok parçalı şekillere mürekkep dış hattı ekler (parlama/şeffaf parçalar hariç)."""
+    return re.sub(r'<(path|circle|rect|ellipse) (?![^>]*opacity)(?![^>]*stroke=)',
+                  lambda m: f'<{m.group(1)} stroke="#1a1528" stroke-width="{w}" stroke-linejoin="round" ', svg)
 
 
 def _face(c, pose, uid, skin, hair, rim):
@@ -109,9 +120,9 @@ def _face(c, pose, uid, skin, hair, rim):
     for side in (-1, 1):  # kulaklar: dönülen taraftaki kulak kaybolur
         vis = 1 - max(0.0, turn * side) * 1.4
         if vis > 0.1:
-            p.append(f'<ellipse cx="{side * 146 - turn * 22:.1f}" cy="20" rx="{26 * vis:.1f}" ry="38" fill="{skin}"/>'
+            p.append(f'<ellipse cx="{side * 146 - turn * 22:.1f}" cy="20" rx="{26 * vis:.1f}" ry="38" fill="{skin}" stroke="#1a1528" stroke-width="6"/>'
                      f'<ellipse cx="{side * 148 - turn * 22:.1f}" cy="22" rx="{12 * vis:.1f}" ry="20" fill="{_shade(skin, 0.7)}" opacity="0.6"/>')
-    p.append(f'<path d="{head}" fill="url(#sk{uid})"/>')
+    p.append(f'<path d="{head}" fill="url(#sk{uid})" stroke="#1a1528" stroke-width="8" stroke-linejoin="round"/>')
     p.append(f'<clipPath id="hd{uid}"><path d="{head}"/></clipPath>')
     shade_x = 70 - turn * 90
     p.append(f'<g clip-path="url(#hd{uid})">'
@@ -135,7 +146,7 @@ def _face(c, pose, uid, skin, hair, rim):
         f.append(_accessory(acc))
     p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{"".join(f)}</g>')
     p.append(f'<g transform="translate({fx * 0.35:.1f},0)">'
-             + _hair_front(style, hair).replace(f'fill="{hair}"', f'fill="url(#hr{uid})"')
+             + _outline(_hair_front(style, hair).replace(f'fill="{hair}"', f'fill="url(#hr{uid})"'))
              + (f'<path d="M -110 -150 Q -40 -230 60 -205" fill="none" stroke="#ffffff" stroke-width="10" '
                 f'stroke-linecap="round" opacity="0.22"/>' if style not in ("cap", "bald") else "")
              + (_accessory(acc) if acc in ("headphones", "beard", "mustache") else "") + '</g>')
@@ -177,7 +188,7 @@ def figure(c, pose, uid="r", rim="#7fd8ff"):
     up.append(arms[0])
     coat = ('M -118 -590 Q 0 -612 118 -590 Q 150 -560 160 -470 L 168 -330 Q 170 -296 140 -294 '
             'L -140 -294 Q -170 -296 -168 -330 L -160 -470 Q -150 -560 -118 -590 Z')
-    up.append(f'<clipPath id="cl{uid}"><path d="{coat}"/></clipPath><path d="{coat}" fill="url(#tp{uid})"/>'
+    up.append(f'<clipPath id="cl{uid}"><path d="{coat}"/></clipPath><path d="{coat}" fill="url(#tp{uid})" stroke="#1a1528" stroke-width="9" stroke-linejoin="round"/>'
               f'<g clip-path="url(#cl{uid})">'
               f'<rect x="-200" y="-330" width="400" height="40" fill="{top_d}" opacity="0.5"/>'
               f'<path d="M -90 -420 Q 0 -400 90 -420 L 96 -340 L -96 -340 Z" fill="{top_d}" opacity="0.45"/>'

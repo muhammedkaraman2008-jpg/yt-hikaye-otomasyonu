@@ -3,6 +3,7 @@
 Kullanım: python scripts/sezon_ornek.py cikti.mp4 [--sessiz]
   GEMINI_API_KEY varsa sahneler Gemini TTS ile seslendirilir; --sessiz ya da anahtar yoksa süreler tahmin edilir.
 """
+import io
 import json
 import math
 import os
@@ -17,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 import cairosvg  # noqa: E402
+from PIL import Image, ImageFilter  # noqa: E402
 import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
@@ -54,16 +56,22 @@ def syllables(text):
 
 
 # ---------------------------------------------------------------- kamera
+FG = "<!--FG-->"
+
+
 def cam(body, zoom, cx, cy, shake=0.0, t=0.0):
     sx = math.sin(t * 61) * shake + math.sin(t * 37) * shake * 0.5
     sy = math.cos(t * 53) * shake
-    return (f'<g transform="translate({540 - cx * zoom + sx:.1f},{960 - cy * zoom + sy:.1f}) '
-            f'scale({zoom:.4f})">{body}</g>')
+    g = f'<g transform="translate({540 - cx * zoom + sx:.1f},{960 - cy * zoom + sy:.1f}) scale({zoom:.4f})">'
+    if FG in body:                       # karakter var: arka plan / ön plan ayrı katman (alan derinliği için)
+        bg, fg = body.split(FG, 1)
+        return f'{g}{bg}</g><!--FG z={zoom:.3f}-->{g}{fg.replace(FG, "")}</g>'
+    return f'{g}{body}</g>'
 
 
 def fig(pose, **kw):
     pose.update(kw)
-    return rig.figure(ARDA, pose, uid="ar", rim=kw.pop("rim", "#7fd8ff"))
+    return FG + rig.figure(ARDA, pose, uid="ar", rim=kw.pop("rim", "#7fd8ff"))
 
 
 # ---------------------------------------------------------------- sahneler (u: sahne içi zaman, D: süre, T: mutlak)
@@ -173,9 +181,35 @@ def frame_svg(args):
     return svg
 
 
+def _png(svg):
+    return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert("RGBA")
+
+
+def compose(svg):
+    """SVG -> son kare: arka plan bulanıklığı (alan derinliği) + ışık parlaması (bloom) + hafif renk ayarı."""
+    m = re.search(r"<!--FG z=([\d.]+)-->", svg)
+    if m:
+        head, rest = svg.split(m.group(0), 1)
+        start = head.index("<rect")                          # <svg ...> açılışından sonrası
+        top = head[:start]
+        blur = min(max((float(m.group(1)) - 1.0) * 4.5, 1.5), 7.0)
+        img = _png(head + "</svg>").filter(ImageFilter.GaussianBlur(blur))
+        img.alpha_composite(_png(top + rest))
+    else:
+        img = _png(svg)
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    bright = a * (np.clip((lum - 170) / 85, 0, 1))[..., None]
+    small = Image.fromarray(bright.astype(np.uint8)).resize((270, 480), Image.BILINEAR)
+    glow = np.asarray(small.filter(ImageFilter.GaussianBlur(9)).resize((1080, 1920), Image.BILINEAR), np.float32)
+    a = 255 - (255 - a) * (255 - glow * 0.55) / 255            # screen karışımı
+    a = (a - 128) * 1.06 + 128                                 # biraz kontrast
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def draw(args):
     i, plan, out = args
-    cairosvg.svg2png(bytestring=frame_svg((i, plan)).encode(), write_to=f"{out}/f{i:05d}.png")
+    compose(frame_svg((i, plan))).save(f"{out}/f{i:05d}.png")
 
 
 def pitch(wav):
