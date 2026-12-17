@@ -166,23 +166,51 @@ def draw(args):
     cairosvg.svg2png(bytestring=frame_svg((i, plan)).encode(), write_to=f"{out}/f{i:05d}.png")
 
 
+def pitch(wav):
+    """Konuşmanın ortanca perdesi (Hz) — sahneler arası ses tutarlılığını kontrol için."""
+    with wave.open(wav) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float) / 32768
+    n, f0 = int(sr * 0.04), []
+    for i in range(0, len(x) - n, n):
+        fr = x[i:i + n] - x[i:i + n].mean()
+        if np.sqrt((fr ** 2).mean()) < 0.03:
+            continue
+        ac = np.correlate(fr, fr, "full")[n - 1:]
+        lo, hi = int(sr / 300), int(sr / 70)
+        k = lo + int(np.argmax(ac[lo:hi]))
+        if ac[k] > 0.3 * ac[0]:
+            f0.append(sr / k)
+    return float(np.median(f0)) if f0 else 0.0
+
+
 def voices(tmp, silent):
+    """Bütün anlatımı TEK istekte okutur (sahneler arası ses değişmesin), sonra sahnelere böler."""
     cfg = yaml.safe_load(open("config.yaml"))
-    wavs = []
-    use_tts = not silent and os.environ.get("GEMINI_API_KEY")
-    if use_tts:
+    texts = [sc["narration"] for sc in SCENES]
+    wavs = [f"{tmp}/v{n}.wav" for n in range(len(SCENES))]
+    spd = cfg["voice"].get("syllables_per_sec")
+    if not silent and os.environ.get("GEMINI_API_KEY"):
         from src import gemini
-    for n, sc in enumerate(SCENES):
-        w = f"{tmp}/v{n}.wav"
-        if use_tts:
-            gemini.tts(cfg["models"]["tts"], sc["narration"], cfg["voice"]["name"], w,
-                       syll_per_sec=cfg["voice"].get("syllables_per_sec"), spoken=sc["narration"])
-        else:
-            d = syllables(sc["narration"]) / 5.2 + 0.3
+        ok = False
+        for attempt in range(3):
+            try:
+                ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
+            except RuntimeError as e:
+                print("  tek parça seslendirme hatası:", str(e)[:150])
+            if ok:
+                break
+        print("  seslendirme:", "tek istekte" if ok else "sahne sahne (ses tonu değişebilir!)")
+        if not ok:
+            for t, w in zip(texts, wavs):
+                gemini.tts(cfg["models"]["tts"], t, cfg["voice"]["name"], w, syll_per_sec=spd, spoken=t)
+        print("  sahne perdeleri (Hz):", [round(pitch(w)) for w in wavs])
+    else:
+        for t, w in zip(texts, wavs):
+            d = syllables(t) / 5.2 + 0.3
             with wave.open(w, "wb") as o:
                 o.setnchannels(1); o.setsampwidth(2); o.setframerate(24000)
                 o.writeframes(b"\x00\x00" * int(24000 * d))
-        wavs.append(w)
     return cfg, wavs
 
 
