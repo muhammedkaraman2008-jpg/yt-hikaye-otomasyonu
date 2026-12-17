@@ -26,12 +26,12 @@ FPS = 15
 SEASON = json.load(open("seasons/okulda_kimse_yok.json", encoding="utf-8"))
 ARDA = SEASON["characters"][0]
 TITLE = "Okulda Benden Başka Kimse Yoktu 😨 | Okulda Kimse Yok Part 1"
-HOOK = "OKULDA KİMSE YOK"
+HOOK = "1200 ÖĞRENCİ. 1 KİŞİ."
 QUESTION = "Sence 3. katta kim var?"
 
 SCENES = [
-    {"key": "hook", "caption": "KİMSE YOK",
-     "narration": "Sabah okula geldim. Bin iki yüz kişilik okulda benden başka kimse yoktu."},
+    {"key": "hook", "caption": "1200 ÖĞRENCİ. 1 KİŞİ.",
+     "narration": "Okulumuzda bin iki yüz öğrenci var. Bu sabah... sadece ben vardım."},
     {"key": "class", "caption": "ÇANTALAR YERİNDE",
      "narration": "Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu. Koridorda duyduğum tek ses, kendi ayak seslerimdi."},
     {"key": "tea", "caption": "ÇAY HÂLÂ SICAK",
@@ -68,10 +68,22 @@ def fig(pose, **kw):
 
 # ---------------------------------------------------------------- sahneler (u: sahne içi zaman, D: süre, T: mutlak)
 def s_hook(u, D, T):
-    k = u / D
-    p = rig.walk_toward(T, emotion="neutral", blink=rig.blinker(T))
-    body = sets.corridor(T) + fig(p, x=540, y=rig.lerp(1150, 1520, k), sc=rig.lerp(0.4, 0.68, k))
-    return cam(body, rig.lerp(1.0, 1.12, k), 540, 1080, t=T), ""
+    """Hook: 0.5 sn 'flaş ileri' (karanlık koridor + kırmızı gözler), sonra Arda'nın yüzüne sert zoom."""
+    dark = (lambda i, tt: 0.1)
+    if u < 0.5:
+        body = sets.corridor(T, dark) + sets.figure_shadow(540, 1700, 3.2, 1.0)
+        over = ('<rect width="1080" height="1920" fill="#ff1e3c" opacity="0.22"/>'
+                + "".join(f'<rect x="0" y="{(i * 337 + int(T * 900)) % 1920}" width="1080" height="{18 + i * 6}" '
+                          f'fill="#ffffff" opacity="0.10"/>' for i in range(4)))
+        return cam(body, 1.6 + u * 0.4, 540 + math.sin(T * 90) * 6, 900, 18, T), over
+    v = u - 0.5
+    p = rig.idle(T, emotion="shocked")
+    p.update(turn=0.65 * math.sin(v * 2.4), blink=False)            # sağa sola bakınıyor
+    flick = (lambda i, tt: sets.default_flick(i, tt) if i != 1 else (0.2 if math.sin(tt * 19) > 0.4 else 1.0))
+    body = sets.corridor(T, flick) + fig(p, x=540, y=1540, sc=0.7)
+    z = rig.lerp(1.0, 2.5, rig._ease(v / 0.45)) + 0.12 * max(0.0, v - 0.45) / D   # sert zoom + yavaş itiş
+    shake = 14 * math.exp(-v * 4)
+    return cam(body, z, 540, rig.lerp(1150, 1000, rig._ease(v / 0.45)), shake, T), ""
 
 
 def s_class(u, D, T):
@@ -217,7 +229,9 @@ def voices(tmp, silent):
 def effects(plan, total, path_sfx, path_music):
     trk = np.zeros(int((total + 0.5) * sfx.SR))
     t = {k: t0 for k, t0, _ in plan}
-    sfx._place(trk, sfx.boom() * 0.8, 0.0)
+    sfx._place(trk, sfx.sting(0.6), 0.0)                  # flaş ileri
+    sfx._place(trk, sfx.whoosh(0.45), 0.35)
+    sfx._place(trk, sfx.boom() * 0.9, 0.5)                  # sert zoom'da bas vuruşu
     for k, t0, _ in plan[1:]:
         sfx._place(trk, sfx.whoosh(), max(0, t0 - 0.2))
     sfx._place(trk, sfx.creak(), t["class"] + 0.2)

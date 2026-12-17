@@ -50,7 +50,7 @@
 
 | # | Ekran yazısı | Anlatım |
 |---|---|---|
-| 1 | KİMSE YOK | Sabah okula geldim. Bin iki yüz kişilik okulda benden başka kimse yoktu. |
+| 1 | 1200 ÖĞRENCİ. 1 KİŞİ. | Okulumuzda bin iki yüz öğrenci var. Bu sabah... sadece ben vardım. |
 | 2 | ÇANTALAR YERİNDE | Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu. Koridorda duyduğum tek ses, kendi ayak seslerimdi. |
 | 3 | ÇAY HÂLÂ SICAK | Öğretmenin çayı... hâlâ sıcaktı. |
 | 4 | TELEFON KORİDORDA | Annemi aradım. Açmadı. Ama telefonunun sesi geliyordu... koridorun sonundan. |
