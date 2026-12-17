@@ -46,17 +46,17 @@
 29. Zil gerçek saatte çalar, 1200 öğrenci aynı anda uyanır ve kapıya koşar; Arda dışarı adım atarken arkasında Rıza Amca'nın el salladığını görür.
 30. FİNAL: Arda kendi yatağında uyanır, tarih 18 Aralık, telefon 03:17'de titrer; mesaj kendi numarasından: 'Defne bugün sınıfa yeni geliyor. Ona çay ısmarla.' Okulda yeni öğrenci Defne'dir ve Arda'yı tanır.
 
-## Part 1 senaryosu (örnek video)
+## Part 1 senaryosu (örnek video, ~45 sn)
 
 | # | Ekran yazısı | Anlatım |
 |---|---|---|
 | 1 | KİMSE YOK | Sabah okula geldim. Bin iki yüz kişilik okulda benden başka kimse yoktu. |
-| 2 | ÇANTALAR YERİNDE | Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu. |
+| 2 | ÇANTALAR YERİNDE | Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu. Koridorda duyduğum tek ses, kendi ayak seslerimdi. |
 | 3 | ÇAY HÂLÂ SICAK | Öğretmenin çayı... hâlâ sıcaktı. |
-| 4 | TELEFON KORİDORDA | Annemi aradım. Telefonu çalmaya başladı... koridorun sonundan. |
-| 5 | BENİM DOLABIM | Sese doğru yürüdüm. Ses, benim dolabımın içinden geliyordu. |
+| 4 | TELEFON KORİDORDA | Annemi aradım. Açmadı. Ama telefonunun sesi geliyordu... koridorun sonundan. |
+| 5 | BENİM DOLABIM | Sese doğru yavaş yavaş yürüdüm. Her adımda ses biraz daha yaklaştı. Benim dolabımın içinden geliyordu. |
 | 6 | ARKANI DÖNME | Dolabı açtım. Annemin telefonuydu. Ekranda tek bir mesaj vardı: Arkanı dönme. |
 | 7 | BU BENİM SESİM | Tam o anda zil çaldı. Hoparlörden bir ses geldi. Benim sesim. |
-| 8 | 3. KATA GEL | Arda... üçüncü kata gel. |
+| 8 | 3. KATA GEL | Arda... seni bekliyorum. Üçüncü kata gel. |
 
 Kapanış sorusu: **Sence 3. katta kim var? 👇**

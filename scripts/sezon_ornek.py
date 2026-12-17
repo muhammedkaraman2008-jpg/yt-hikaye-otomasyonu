@@ -33,19 +33,19 @@ SCENES = [
     {"key": "hook", "caption": "KİMSE YOK",
      "narration": "Sabah okula geldim. Bin iki yüz kişilik okulda benden başka kimse yoktu."},
     {"key": "class", "caption": "ÇANTALAR YERİNDE",
-     "narration": "Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu."},
+     "narration": "Bütün sınıflar açıktı. Çantalar sıralarda duruyordu, sanki herkes bir anda kaybolmuştu. Koridorda duyduğum tek ses, kendi ayak seslerimdi."},
     {"key": "tea", "caption": "ÇAY HÂLÂ SICAK",
      "narration": "Öğretmenin çayı... hâlâ sıcaktı."},
     {"key": "call", "caption": "TELEFON KORİDORDA",
-     "narration": "Annemi aradım. Telefonu çalmaya başladı... koridorun sonundan."},
+     "narration": "Annemi aradım. Açmadı. Ama telefonunun sesi geliyordu... koridorun sonundan."},
     {"key": "walk", "caption": "BENİM DOLABIM",
-     "narration": "Sese doğru yürüdüm. Ses, benim dolabımın içinden geliyordu."},
+     "narration": "Sese doğru yavaş yavaş yürüdüm. Her adımda ses biraz daha yaklaştı. Benim dolabımın içinden geliyordu."},
     {"key": "locker", "caption": "ARKANI DÖNME",
      "narration": "Dolabı açtım. Annemin telefonuydu. Ekranda tek bir mesaj vardı: Arkanı dönme."},
     {"key": "bell", "caption": "BU BENİM SESİM",
      "narration": "Tam o anda zil çaldı. Hoparlörden bir ses geldi. Benim sesim."},
     {"key": "end", "caption": "3. KATA GEL",
-     "narration": "Arda... üçüncü kata gel."},
+     "narration": "Arda... seni bekliyorum. Üçüncü kata gel."},
 ]
 
 
