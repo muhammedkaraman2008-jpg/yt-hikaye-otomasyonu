@@ -84,6 +84,16 @@ def produce(cfg, upload):
     cast = {c["name"]: c for c in bible["characters"]}
     part["last"] = n >= cfg["series"]["total_parts"]
     part["series_title"] = bible["series_title"]
+    if part["last"]:
+        nxt = story.next_season(cfg)
+        if nxt:
+            first = (cfg["youtube"].get("publish_hours_tr") or [17])[0]
+            part["next_series"] = nxt["series_title"]
+            part["next_when"] = f"Yarın {first:02d}:00"
+        if "fi̇nal" not in part["yt_title"].lower() and "final" not in part["yt_title"].lower():
+            t = part["yt_title"].replace(f"Part {n}", f"Part {n} FİNAL")
+            part["yt_title"] = t if t != part["yt_title"] else part["yt_title"] + " | FİNAL"
+        part["yt_title"] = part["yt_title"][:100]
     layers = []
     for i, sc in enumerate(part["scenes"]):
         print(f"  sahne {i + 1}/{len(part['scenes'])}: {sc['shot']} / {sc['setting']} / {sc['caption']}")

@@ -10,6 +10,7 @@ series:
   # false: seri bitince yeni seri kendiliğinden BAŞLAMAZ, sistem durur.
   # Bir sonraki seri YENİ VİDEO FORMATIYLA yapılacak; format hazır olunca true yapılır.
   auto_new_series: false
+  next_season: "seasons/okulda_kimse_yok.json"   # seri bitince bu hazır sezon başlar; final partı onu duyurur
 
 models:
   # Sırayla denenir: biri yoğunsa / kapalıysa bir sonrakine geçer

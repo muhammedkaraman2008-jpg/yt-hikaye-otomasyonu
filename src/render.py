@@ -73,7 +73,7 @@ def cta_time(starts):
 
 
 def build_ass(cfg, scenes, durations, part_n, hook, path, tail=0.0, last_part=False, series="", cta_at=None,
-              question=""):
+              question="", next_series="", next_when=""):
     W, H = cfg["video"]["width"], cfg["video"]["height"]
     colors = cfg["video"]["caption_colors"]
     head = f"""[Script Info]
@@ -110,8 +110,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ev.append(f"Dialogue: 4,{_ts(cta_at + 0.25)},{_ts(cta_at + 2.6)},CtaSub,,0,0,0,,"
                   f"{{\\pos(540,720)\\fad(150,200)}}VİDEOYU BEĞENMEYİ UNUTMA")
     if tail > 0:  # kapanış kartı
-        big = "SON" if last_part else f"PART {part_n + 1}"
-        small = "ABONE OL, YENİ SERİ GELİYOR" if last_part else "DEVAMI GELİYOR"
+        big = "FİNAL" if last_part else f"PART {part_n + 1}"
+        if last_part and next_series:   # final: yeni seriyi duyur
+            small = f"YENİ SERİ: {_esc(_upper_tr(next_series))}"
+            ev.append(f"Dialogue: 3,{_ts(total + 0.5)},{_ts(total + tail)},Cta,,0,0,0,,"
+                      f"{{\\pos(540,1330)\\fscx70\\fscy70\\fad(150,0)}}{_esc(_upper_tr(next_when or 'ÇOK YAKINDA'))} · ABONE OL")
+        else:
+            small = "ABONE OL, YENİ SERİ GELİYOR" if last_part else "DEVAMI GELİYOR"
         pop_end = r"{\fscx40\fscy40\t(0,220,\fscx112\fscy112)\t(220,330,\fscx100\fscy100)\frz-4}"
         ev.append(f"Dialogue: 3,{_ts(total)},{_ts(total + tail)},End,,0,0,0,,{pop_end}{big}")
         ev.append(f"Dialogue: 3,{_ts(total + 0.25)},{_ts(total + tail)},EndSub,,0,0,0,,{{\\pos(540,1180)\\fad(150,0)}}{small}")
@@ -280,7 +285,8 @@ def render(cfg, part, work, out_mp4):
     ass = os.path.join(work, "subs.ass")
     build_ass(cfg, scenes, durs, part["n"], part.get("hook_caption", ""), ass, tail,
               last_part=part.get("last", False), series=part.get("series_title", ""),
-              cta_at=cta_time(starts), question=part.get("viewer_question", ""))
+              cta_at=cta_time(starts), question=part.get("viewer_question", ""),
+              next_series=part.get("next_series", ""), next_when=part.get("next_when", ""))
 
     from . import sfx
     sfx_wav, music_wav = os.path.join(work, "sfx.wav"), os.path.join(work, "music.wav")

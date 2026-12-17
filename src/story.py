@@ -74,6 +74,15 @@ PART_SCHEMA = {
 }
 
 
+def next_season(cfg):
+    """Sıradaki sezonun hazır dosyası (config: series.next_season) varsa içeriği."""
+    path = cfg["series"].get("next_season")
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    return None
+
+
 def load_state():
     if os.path.exists(STATE):
         with open(STATE, encoding="utf-8") as f:
@@ -115,6 +124,9 @@ def write_part(cfg, state):
     chars = "\n".join(f"- {c['name']}: {c['role']}" for c in bible["characters"])
     words = int(s["part_seconds"] * 1.8)
     last = n >= s["total_parts"]
+    nxt = next_season(cfg)
+    announce = (f' EN SON CÜMLE yeni seriyi duyursun, tam olarak: "Yarın yeni bir hikâye başlıyor: {nxt["series_title"]}."'
+                if nxt else "")
     prompt = f"""Seri: "{bible['series_title']}" — {bible['logline']}
 Karakterler:
 {chars}
@@ -134,14 +146,14 @@ KURALLAR
   kısaca tanıt ("en yakın arkadaşım Zeynep", "şüpheli sınıf arkadaşım Kaan"). Önceki partlara "hatırlarsınız" diye atıf yapma.
 - Tempo hızlı: dolgu cümlesi yok, her cümle yeni bilgi versin. Toplam kelime sınırını AŞMA (kısa video sonuna kadar izlenir).
 - Ortada en az bir yeni ipucu ve bir "ters köşe" cümlesi olsun.
-- SON SAHNE: {'seriyi bağla, son büyük sırrı aç, kanala abone olmaya çağır.' if last else f'cümle yarıda kesilir gibi güçlü bir cliffhanger ile bitir ("Part {n + 1} geliyor" deme; ekranda zaten yazıyor).'}
+- SON SAHNE: {'BU SERİNİN FİNALİ: seriyi bağla, son büyük sırrı aç, tatmin edici bitir.' + announce if last else f'cümle yarıda kesilir gibi güçlü bir cliffhanger ile bitir ("Part {n + 1} geliyor" deme; ekranda zaten yazıyor).'}
 - "caption": sahnenin ekranda çıkacak 2-4 kelimelik vurucu yazısı (anlatımı tekrar etme, özetle).
 - Görsel seçimler: karakter isimleri sadece yukarıdaki listeden. En az 2 "object" sahnesi
   (telefon mesajı, saat, not, kapı, foto, asansör düğmeleri, soru işareti) ve en az 1 "closeup" olsun.
   Duyguyu anlatımla uyumlu seç. Gece geçen sahnelerde night=true.
   Object sahnesinde characters boş dizi olsun. object kullanılmayan sahnede object.type="none".
 - "hook_caption": ilk saniyede çıkacak 2-4 kelimelik ŞOK/merak yazısı (ör. "KENDİ NUMARAMDAN MESAJ").
-- "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.
+- "yt_title": merak uyandıran başlık + " | {bible['series_title']} Part {n}" , 70 karakteri aşmasın.{' Bu FİNAL partı: başlıkta "FİNAL" kelimesi geçsin.' if last else ''}
 - "yt_description": izleyiciyi yakalayan 2 cümlelik merak açıklaması (spoiler verme, hashtag ve link yazma).
 - "yt_tags": bu partın konusuna özel 8-12 Türkçe arama kelimesi (ör. "gizemli mesaj", "okul hikayesi"); tekrar etme.
 - "viewer_question": izleyiciyi yorum yazmaya çağıran, partın cliffhanger'ına bağlı EN FAZLA 6 KELİMELİK tahmin sorusu

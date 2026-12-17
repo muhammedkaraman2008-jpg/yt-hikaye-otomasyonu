@@ -30,7 +30,11 @@ def build(cfg, state, part, n):
     if n > 2 and done.get(n - 1):
         lines.append(f"⏮️ Önceki part (Part {n - 1}): https://youtube.com/shorts/{done[n - 1]}")
     if part.get("last"):
-        lines.append(f"🏁 {series} serisinin final partı! Yeni seri çok yakında.")
+        lines.append(f"🏁 {series} serisinin FİNAL partı! İzlediğin için teşekkürler.")
+        if part.get("next_series"):
+            lines.append(f"🆕 Yeni seri: {part['next_series']}, {part.get('next_when', 'çok yakında').lower()} başlıyor!")
+        else:
+            lines.append("🆕 Yeni seri çok yakında.")
     else:
         lines.append(f"⏭️ Part {n + 1} sıradaki yayında!")
     lines.append("")
