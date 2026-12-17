@@ -299,6 +299,7 @@ def effects(plan, total, path_sfx, path_music):
 
 
 def main(out, silent=False):
+    cartoon.ensure_fonts()
     tmp = tempfile.mkdtemp()
     cfg, wavs = voices(tmp, silent)
     durs = [render.wav_duration(w) for w in wavs]
