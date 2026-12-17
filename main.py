@@ -55,15 +55,16 @@ def produce(cfg, upload):
             print("Gemini anahtarı: tamam")
             return
     state = story.load_state() or story.new_series(cfg)
-    if state["next_part"] > cfg["series"]["total_parts"]:
+    if state["next_part"] > state["bible"].get("total_parts", cfg["series"]["total_parts"]):
         if not cfg["series"].get("auto_new_series", True):
             # Yeni seri yeni formatla başlayacak: format hazırlanana kadar eski formatla seri açma
             raise SystemExit("Seri bitti. Yeni seri otomatik BAŞLATILMADI (config: auto_new_series: false). "
                              "Yeni format hazır olunca açılacak.")
         print("Seri bitti, yeni seri başlatılıyor.")
         os.makedirs("state/archive", exist_ok=True)
+        prev = state
         shutil.move(story.STATE, f"state/archive/series_{len(os.listdir('state/archive')) + 1}.json")
-        state = story.new_series(cfg)
+        state = story.new_series(cfg, prev)
 
     bible = state["bible"]
     print(f"Seri: {bible['series_title']}  |  Part {state['next_part']}")
@@ -82,10 +83,11 @@ def produce(cfg, upload):
         return
 
     cast = {c["name"]: c for c in bible["characters"]}
-    part["last"] = n >= cfg["series"]["total_parts"]
+    v3 = bible.get("art") == "v3"   # hazır sezon: hareketli çizim (src/anim.py)
+    part["last"] = n >= bible.get("total_parts", cfg["series"]["total_parts"])
     part["series_title"] = bible["series_title"]
     if part["last"]:
-        nxt = story.next_season(cfg)
+        nxt = story.next_season(cfg, bible["series_title"])
         if nxt:
             first = (cfg["youtube"].get("publish_hours_tr") or [17])[0]
             part["next_series"] = nxt["series_title"]
@@ -97,7 +99,8 @@ def produce(cfg, upload):
     layers = []
     for i, sc in enumerate(part["scenes"]):
         print(f"  sahne {i + 1}/{len(part['scenes'])}: {sc['shot']} / {sc['setting']} / {sc['caption']}")
-        layers.append(cartoon.scene_variants(sc, cast, work, i))
+        if not v3:
+            layers.append(cartoon.scene_variants(sc, cast, work, i))
     part["layers"] = layers
 
     # Seslendirme + kurgu + kalite kontrolü. Ses modeli bazen metinde olmayan sözler ekler;
@@ -126,7 +129,11 @@ def produce(cfg, upload):
                 part["cover_png"] = thumb.make(bible, n, part["yt_title"], f"{work}/kapak.png")
             except Exception as e:
                 print("Kapak çizilemedi:", str(e)[:200])
-        mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
+        if v3:
+            from src import anim
+            mp4 = anim.render_part(cfg, part, bible, work, f"{work}/part_{n:03d}.mp4")
+        else:
+            mp4 = render.render(cfg, part, work, f"{work}/part_{n:03d}.mp4")
         print("Video hazır:", mp4)
 
         ok, ratio, extra = qa.check(cfg, part, mp4, work)

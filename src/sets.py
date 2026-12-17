@@ -399,9 +399,17 @@ def phone_closeup(t=0.0, message="Arkanı dönme.", sender="Annem", uid="pc", ty
             '<rect x="470" y="470" width="140" height="30" rx="15" fill="#16141e"/>'
             f'<text x="540" y="600" text-anchor="middle" font-family="Baloo 2" font-weight="bold" font-size="46" fill="#ffffff">{sender}</text>'
             '<text x="540" y="650" text-anchor="middle" font-family="Baloo 2" font-size="32" fill="#7d8ca0">şimdi</text>'
-            '<rect x="310" y="760" width="460" height="130" rx="36" fill="#2b3a4c" stroke="#7ff0e8" stroke-width="3"/>'
-            '<path d="M 330 880 L 310 920 L 370 888 Z" fill="#2b3a4c"/>'
-            f'<text x="340" y="842" font-family="Baloo 2" font-weight="bold" font-size="52" fill="#ffffff">{shown}</text>')
+            + _bubble(shown))
+
+
+def _bubble(shown):
+    """Mesaj balonu: uzun mesaj satırlara bölünür, balon boyu satır sayısına göre uzar."""
+    lines = _wrap_words(shown, 15) or [""]
+    h = 70 + 66 * len(lines)
+    txt = "".join(f'<text x="340" y="{842 + i * 66}" font-family="Baloo 2" font-weight="bold" font-size="52" '
+                  f'fill="#ffffff">{ln}</text>' for i, ln in enumerate(lines))
+    return (f'<rect x="310" y="760" width="460" height="{h}" rx="36" fill="#2b3a4c" stroke="#7ff0e8" stroke-width="3"/>'
+            f'<path d="M 330 {760 + h - 10} L 310 {800 + h - 10} L 370 {768 + h - 10} Z" fill="#2b3a4c"/>' + txt)
 
 
 def locker_closeup(t=0.0, open_=0.0, uid="lc"):
@@ -444,3 +452,253 @@ def speaker_closeup(t=0.0, talking=1.0, uid="sp"):
             + "".join(f'<circle cx="{330 + (i % 6) * 60}" cy="{790 + (i // 6) * 60}" r="14" fill="#14141a"/>' for i in range(42))
             + '</g>' + waves
             + '<circle cx="540" cy="960" r="520" fill="#ff1e3c" opacity="0.06"/>')
+
+
+# ---------------------------------------------------------------- v4 sezon mekânları (önden görünüm odalar)
+def _room(wall, wall_d, floor, floor_d, uid, trim="#6d7a96", floor_y=1150):
+    """Önden görünen oda kabuğu: arka duvar, parke zemin (perspektif çizgili), süpürgelik."""
+    s = [f'<defs><linearGradient id="rw{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{wall}"/>'
+         f'<stop offset="1" stop-color="{wall_d}"/></linearGradient>'
+         f'<linearGradient id="rf{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{floor}"/>'
+         f'<stop offset="1" stop-color="{floor_d}"/></linearGradient></defs>',
+         f'<rect width="1080" height="{floor_y}" fill="url(#rw{uid})"/>',
+         f'<rect y="{floor_y}" width="1080" height="{1920 - floor_y}" fill="url(#rf{uid})"/>']
+    for k in range(10):
+        y = floor_y + k * k * 9
+        s.append(f'<line x1="0" y1="{y}" x2="1080" y2="{y}" stroke="{floor_d}" stroke-width="{1 + k * 0.6:.1f}" opacity="0.6"/>')
+    for i in range(-5, 7):
+        s.append(f'<line x1="{540 + i * 90}" y1="{floor_y}" x2="{540 + i * 300}" y2="1920" stroke="{floor_d}" stroke-width="3" opacity="0.4"/>')
+    s.append(f'<rect y="{floor_y - 34}" width="1080" height="34" fill="{trim}" stroke="{INK}" stroke-width="6"/>')
+    s.append(f'<rect y="{floor_y}" width="1080" height="60" fill="#000000" opacity="0.18"/>')
+    return s
+
+
+def _window(x, y, w, h, night):
+    sky = "#1b2350" if night else "#bfe3f2"
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{sky}" stroke="{INK}" stroke-width="10"/>']
+    if night:
+        out.append(f'<circle cx="{x + w * 0.7}" cy="{y + h * 0.25}" r="{w * 0.12}" fill="#f4f1d8"/>')
+    else:
+        out.append(f'<circle cx="{x + w * 0.65}" cy="{y + h * 0.4}" r="{w * 0.3}" fill="#6fae5a" stroke="{INK}" stroke-width="6"/>'
+                   f'<rect x="{x + w * 0.6}" y="{y + h * 0.55}" width="{w * 0.1}" height="{h * 0.45}" fill="#6b4a32"/>')
+    out.append(f'<line x1="{x + w / 2}" y1="{y}" x2="{x + w / 2}" y2="{y + h}" stroke="#e8e2d0" stroke-width="12"/>'
+               f'<line x1="{x}" y1="{y + h / 2}" x2="{x + w}" y2="{y + h / 2}" stroke="#e8e2d0" stroke-width="12"/>'
+               f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{INK}" stroke-width="10"/>')
+    return "".join(out)
+
+
+def office(t=0.0, flick=default_flick, uid="of", calendar="18 ARALIK 2009", night=False):
+    """Müdür odası: ahşap masa, deri koltuk, duvarda takvim (eski tarihte kalmış), dosya dolabı, bayrak direği yok."""
+    s = _room("#d9c9a8", "#b8a27c", "#7a5638", "#4a3322", uid, trim="#8a6a50")
+    s.append(_window(720, 300, 280, 420, night))
+    s.append(_inkify('<rect x="70" y="380" width="200" height="700" rx="6" fill="#7d8494"/>'
+                     '<rect x="90" y="410" width="160" height="200" rx="4" fill="#8f97a8"/>'
+                     '<rect x="90" y="630" width="160" height="200" rx="4" fill="#8f97a8"/>'
+                     '<rect x="90" y="850" width="160" height="200" rx="4" fill="#8f97a8"/>', 8))
+    for yy in (500, 720, 940):
+        s.append(f'<rect x="145" y="{yy}" width="50" height="14" rx="6" fill="#d8d8e8" stroke="{INK}" stroke-width="5"/>')
+    # takvim
+    s.append(_inkify('<rect x="380" y="330" width="260" height="300" rx="8" fill="#f6f3ec"/>'
+                     '<rect x="380" y="330" width="260" height="70" rx="8" fill="#c9434b"/>', 9))
+    s.append(f'<text x="510" y="380" text-anchor="middle" font-family="Anton" font-size="40" fill="#ffffff">TAKVİM</text>'
+             f'<text x="510" y="520" text-anchor="middle" font-family="Anton" font-size="{56 if len(calendar) < 12 else 40}" fill="#2a1520">{calendar}</text>')
+    # koltuk + masa
+    s.append(_inkify('<rect x="420" y="760" width="240" height="300" rx="40" fill="#5a2a2a"/>'
+                     '<rect x="160" y="980" width="760" height="70" rx="10" fill="#8a5a3a"/>'
+                     '<rect x="190" y="1050" width="700" height="300" fill="#6e4429"/>'
+                     '<rect x="230" y="1090" width="280" height="90" rx="6" fill="#7d4f31"/>'
+                     '<rect x="570" y="1090" width="280" height="90" rx="6" fill="#7d4f31"/>', 9))
+    s.append(_inkify('<rect x="250" y="930" width="160" height="56" rx="6" fill="#e9e4da"/>'
+                     '<rect x="700" y="900" width="70" height="86" rx="10" fill="#34418a"/>', 7))
+    s.append(f'<rect x="340" y="1128" width="40" height="12" rx="6" fill="#d8c070" stroke="{INK}" stroke-width="4"/>')
+    s.append(dust(t, (300, 300, 1000, 1100), n=26, seed=11, col="#fff6d8"))
+    return "".join(s)
+
+
+def library(t=0.0, flick=default_flick, uid="lb", night=False):
+    """Kütüphane: tavana kadar raflar, renkli kitap sırtları, okuma masası, tek yanık abajur."""
+    s = _room("#3d3550", "#2a2440", "#6a4a34", "#3a281c", uid, trim="#4a3a2a")
+    cols = ["#c9434b", "#34418a", "#3c8f6a", "#e9a93a", "#7d4fb0", "#d8d1c4", "#2f6e8f"]
+    for sx in (40, 560):
+        s.append(f'<rect x="{sx}" y="180" width="480" height="950" fill="#5a3b26" stroke="{INK}" stroke-width="10"/>')
+        for r in range(5):
+            y = 200 + r * 185
+            s.append(f'<rect x="{sx + 10}" y="{y + 160}" width="460" height="18" fill="#7a5638" stroke="{INK}" stroke-width="5"/>')
+            x = sx + 20
+            i = 0
+            while x < sx + 450:
+                w = 22 + (i * 7 + r * 5) % 18
+                h = 110 + (i * 13 + r * 9) % 45
+                tilt = -8 if (i + r) % 9 == 4 else 0
+                s.append(f'<rect x="{x}" y="{y + 160 - h}" width="{w}" height="{h}" fill="{cols[(i + r * 3) % len(cols)]}" '
+                         f'stroke="{INK}" stroke-width="4" transform="rotate({tilt} {x} {y + 160})"/>')
+                x += w + 3
+                i += 1
+    # abajur ışığı
+    br = flick(1, t)
+    s.append(f'<ellipse cx="540" cy="1250" rx="420" ry="200" fill="#ffd38a" opacity="{0.22 * br:.2f}"/>')
+    s.append(_inkify('<rect x="200" y="1180" width="680" height="56" rx="8" fill="#8a5a3a"/>'
+                     '<rect x="230" y="1236" width="26" height="240" fill="#5e4129"/>'
+                     '<rect x="824" y="1236" width="26" height="240" fill="#5e4129"/>'
+                     '<rect x="700" y="1040" width="12" height="140" fill="#5a5f70"/>'
+                     '<path d="M 640 1050 L 772 1050 L 740 980 L 672 980 Z" fill="#3c8f6a"/>'
+                     '<rect x="330" y="1150" width="150" height="32" rx="4" fill="#e9e4da"/>', 8))
+    s.append(dust(t, (250, 700, 850, 1250), n=30, seed=5, col="#ffe8b0"))
+    return "".join(s)
+
+
+def canteen(t=0.0, flick=default_flick, uid="ca", night=False):
+    """Kantin: servis tezgâhı, menü panosu, uzun masalar, yarım kalmış tepsiler."""
+    s = _room("#cfe0d4", "#a6bfae", "#9aa0a8", "#5e646e", uid, trim="#5f7a6a")
+    s.append(_inkify('<rect x="120" y="200" width="840" height="240" rx="10" fill="#2a3a30"/>', 9))
+    s.append('<text x="540" y="290" text-anchor="middle" font-family="Caveat" font-size="70" fill="#f2f2e8">MENÜ</text>'
+             '<text x="540" y="380" text-anchor="middle" font-family="Caveat" font-size="52" fill="#f2f2e8" opacity="0.85">Tost · Ayran · Simit</text>')
+    s.append(_inkify('<rect x="40" y="620" width="1000" height="80" rx="8" fill="#d8d1c4"/>'
+                     '<rect x="60" y="700" width="960" height="420" fill="#8f9aa8"/>'
+                     '<rect x="120" y="560" width="120" height="70" rx="10" fill="#e9a93a"/>'
+                     '<rect x="820" y="540" width="90" height="90" rx="10" fill="#f6f3ec"/>', 9))
+    for i in range(4):
+        s.append(f'<rect x="{120 + i * 230}" y="760" width="180" height="300" rx="6" fill="#7d8898" stroke="{INK}" stroke-width="6"/>')
+    for y, sc in ((1290, 0.8), (1560, 1.0)):
+        s.append(_inkify(f'<g transform="translate(540,{y}) scale({sc})">'
+                         '<rect x="-470" y="0" width="940" height="50" rx="10" fill="#e8c090"/>'
+                         '<rect x="-440" y="50" width="24" height="200" fill="#5a5f70"/>'
+                         '<rect x="416" y="50" width="24" height="200" fill="#5a5f70"/>'
+                         '<rect x="-300" y="-26" width="170" height="30" rx="6" fill="#7fb0d8"/>'
+                         '<rect x="120" y="-26" width="170" height="30" rx="6" fill="#7fb0d8"/>'
+                         '<rect x="-250" y="-60" width="60" height="40" rx="10" fill="#f2c27a"/>'
+                         '<rect x="170" y="-70" width="34" height="50" rx="6" fill="#ffffff"/></g>', 7))
+    return "".join(s)
+
+
+def stairs(t=0.0, flick=default_flick, uid="st", night=True, door_text="3. KAT"):
+    """Merdiven boşluğu: yukarı çıkan basamaklar, tırabzan, en üstte kilitli demir kapı (3. kat)."""
+    s = _room("#2c3470", "#1b2150", "#3a3a5a", "#1c1c30", uid, trim="#141838", floor_y=1500)
+    # basamaklar (sağ alttan sol yukarı)
+    for i in range(11):
+        x0 = 980 - i * 70
+        y0 = 1500 - i * 80
+        s.append(f'<polygon points="{x0},{y0} {x0 - 520},{y0} {x0 - 560},{y0 + 30} {x0 - 40},{y0 + 30}" fill="#5a5f80" stroke="{INK}" stroke-width="6"/>'
+                 f'<rect x="{x0 - 560}" y="{y0 + 30}" width="520" height="50" fill="#41466a" stroke="{INK}" stroke-width="6"/>')
+    # tırabzan
+    s.append(f'<path d="M 1000 1380 L 300 580" stroke="{INK}" stroke-width="30" stroke-linecap="round"/>'
+             f'<path d="M 1000 1380 L 300 580" stroke="#c9a45a" stroke-width="16" stroke-linecap="round"/>')
+    for i in range(9):
+        x = 960 - i * 80
+        y = 1335 - i * 91
+        s.append(f'<line x1="{x}" y1="{y}" x2="{x - 40}" y2="{y + 150}" stroke="{INK}" stroke-width="14"/>'
+                 f'<line x1="{x}" y1="{y}" x2="{x - 40}" y2="{y + 150}" stroke="#8a8fa8" stroke-width="6"/>')
+    # demir kapı (üst sahanlık)
+    s.append(_inkify('<rect x="90" y="180" width="320" height="520" rx="6" fill="#4a5060"/>'
+                     '<rect x="120" y="210" width="260" height="460" rx="4" fill="#5d6474"/>', 12))
+    for x in range(140, 380, 40):
+        s.append(f'<line x1="{x}" y1="215" x2="{x}" y2="665" stroke="#3a3f4c" stroke-width="10"/>')
+    s.append(_inkify('<rect x="330" y="420" width="60" height="80" rx="10" fill="#c9a45a"/>'
+                     '<path d="M 340 420 Q 360 370 380 420" fill="none" stroke="#c9a45a" stroke-width="12"/>', 6))
+    s.append(f'<rect x="150" y="120" width="200" height="56" rx="6" fill="#e8e4d8" stroke="{INK}" stroke-width="7"/>'
+             f'<text x="250" y="163" text-anchor="middle" font-family="Anton" font-size="40" fill="#2a1520">{door_text}</text>')
+    br = flick(0, t)
+    s.append(f'<rect x="560" y="80" width="200" height="26" rx="13" fill="#fff4cf" opacity="{0.25 + 0.75 * br:.2f}" stroke="{INK}" stroke-width="5"/>'
+             f'<polygon points="560,106 760,106 900,900 420,900" fill="#fff1c2" opacity="{0.12 * br:.2f}"/>')
+    s.append(dust(t, (450, 150, 900, 900), n=24, seed=9))
+    return "".join(s)
+
+
+# ---------------------------------------------------------------- v4 nesne yakın çekimleri
+def note_closeup(t=0.0, text="3. kata gel", uid="nc"):
+    """Buruşuk kâğıt not, el yazısı."""
+    lines = _wrap_words(text, 16)
+    txt = "".join(f'<text x="540" y="{820 + i * 110}" text-anchor="middle" font-family="Caveat" font-size="96" '
+                  f'fill="#2a2a6a">{ln}</text>' for i, ln in enumerate(lines))
+    return ('<rect width="1080" height="1920" fill="#5e4129"/>'
+            '<ellipse cx="540" cy="960" rx="700" ry="600" fill="#ffd38a" opacity="0.12"/>'
+            f'<g transform="rotate(-4 540 960)"><path d="M 200 560 L 880 540 L 900 1380 L 190 1400 Z" fill="#f4efe0" '
+            f'stroke="{INK}" stroke-width="12" stroke-linejoin="round"/>'
+            '<path d="M 200 560 L 880 540 L 860 620 L 220 640 Z" fill="#000000" opacity="0.04"/>'
+            + "".join(f'<line x1="230" y1="{700 + k * 110}" x2="860" y2="{690 + k * 110}" stroke="#9db4d8" stroke-width="4"/>' for k in range(6))
+            + txt + '</g>')
+
+
+def _wrap_words(text, n):
+    out, cur = [], ""
+    for w in text.split():
+        if len(cur) + len(w) + 1 > n and cur:
+            out.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    if cur:
+        out.append(cur)
+    return out[:5]
+
+
+def photo_closeup(t=0.0, text="Bugün 1. gün", uid="ph"):
+    """Polaroid fotoğraf: içinde okul koridorunda bir çocuk silüeti; altında el yazısı."""
+    return ('<rect width="1080" height="1920" fill="#3a2a22"/>'
+            f'<g transform="rotate(5 540 960)"><rect x="230" y="480" width="620" height="800" fill="#f6f3ec" stroke="{INK}" stroke-width="12"/>'
+            '<rect x="270" y="520" width="540" height="560" fill="#2c3570"/>'
+            '<polygon points="270,1080 810,1080 600,760 480,760" fill="#1b2150"/>'
+            f'<path d="M 520 1000 L 526 900 Q 510 890 520 880 L 530 876 Q 520 840 540 826 Q 560 840 550 876 '
+            f'L 560 880 Q 570 890 554 900 L 560 1000 Z" fill="#0a0a18"/>'
+            f'<text x="540" y="1200" text-anchor="middle" font-family="Caveat" font-size="80" fill="#2a2a6a">{text}</text></g>')
+
+
+def calendar_closeup(t=0.0, text="18 ARALIK 2009", uid="cc"):
+    parts = text.split()
+    day = parts[0] if parts else "18"
+    rest = " ".join(parts[1:]) or "ARALIK"
+    return ('<rect width="1080" height="1920" fill="#d9c9a8"/>'
+            f'<rect x="240" y="460" width="600" height="860" rx="20" fill="#f6f3ec" stroke="{INK}" stroke-width="14"/>'
+            f'<rect x="240" y="460" width="600" height="190" rx="20" fill="#c9434b" stroke="{INK}" stroke-width="14"/>'
+            f'<text x="540" y="590" text-anchor="middle" font-family="Anton" font-size="90" fill="#ffffff">{rest.upper()}</text>'
+            f'<text x="540" y="1060" text-anchor="middle" font-family="Anton" font-size="330" fill="#2a1520">{day}</text>'
+            f'<circle cx="380" cy="440" r="24" fill="#8a8fa8" stroke="{INK}" stroke-width="8"/>'
+            f'<circle cx="700" cy="440" r="24" fill="#8a8fa8" stroke="{INK}" stroke-width="8"/>')
+
+
+def door_closeup(t=0.0, text="3. KAT", knock=0.0, uid="dc"):
+    """Kilitli demir kapı yakın plan; knock>0 iken kapı titrer (içeriden tıklatma)."""
+    j = math.sin(t * 60) * 6 * knock
+    bars = "".join(f'<line x1="{x}" y1="420" x2="{x}" y2="1560" stroke="#3a3f4c" stroke-width="18"/>' for x in range(300, 800, 70))
+    return ('<rect width="1080" height="1920" fill="#1b2150"/>'
+            f'<g transform="translate({j:.1f},0)"><rect x="200" y="320" width="680" height="1340" rx="10" fill="#4a5060" stroke="{INK}" stroke-width="16"/>'
+            f'<rect x="250" y="380" width="580" height="1220" rx="6" fill="#5d6474"/>{bars}'
+            f'<rect x="700" y="900" width="110" height="150" rx="18" fill="#c9a45a" stroke="{INK}" stroke-width="10"/>'
+            f'<path d="M 720 900 Q 755 800 790 900" fill="none" stroke="{INK}" stroke-width="30"/>'
+            f'<path d="M 720 900 Q 755 800 790 900" fill="none" stroke="#c9a45a" stroke-width="16"/>'
+            f'<circle cx="755" cy="975" r="16" fill="{INK}"/></g>'
+            f'<rect x="340" y="200" width="400" height="100" rx="10" fill="#e8e4d8" stroke="{INK}" stroke-width="10"/>'
+            f'<text x="540" y="275" text-anchor="middle" font-family="Anton" font-size="76" fill="#2a1520">{text}</text>')
+
+
+def key_closeup(t=0.0, text="", uid="kc"):
+    swing = math.sin(t * 2.2) * 8
+    return ('<rect width="1080" height="1920" fill="#2a2440"/>'
+            '<circle cx="540" cy="900" r="420" fill="#ffd38a" opacity="0.10"/>'
+            f'<g transform="rotate({swing:.1f} 540 520)"><line x1="540" y1="300" x2="540" y2="600" stroke="{INK}" stroke-width="10"/>'
+            f'<circle cx="540" cy="700" r="110" fill="none" stroke="{INK}" stroke-width="56"/>'
+            f'<circle cx="540" cy="700" r="110" fill="none" stroke="#e0b44a" stroke-width="36"/>'
+            f'<rect x="512" y="800" width="56" height="560" rx="14" fill="#e0b44a" stroke="{INK}" stroke-width="12"/>'
+            f'<rect x="568" y="1180" width="110" height="50" fill="#e0b44a" stroke="{INK}" stroke-width="12"/>'
+            f'<rect x="568" y="1270" width="80" height="50" fill="#e0b44a" stroke="{INK}" stroke-width="12"/>'
+            + (f'<rect x="620" y="560" width="230" height="110" rx="12" fill="#f6f3ec" stroke="{INK}" stroke-width="9"/>'
+               f'<text x="735" y="635" text-anchor="middle" font-family="Caveat" font-size="58" fill="#2a2a6a">{text[:10]}</text>' if text else "")
+            + '</g>')
+
+
+def clock_closeup(t=0.0, text="03:17", uid="ck"):
+    try:
+        hh, mm = (int(x) for x in text.split(":")[:2])
+    except ValueError:
+        hh, mm = 3, 17
+    ah, am = (hh % 12) * 30 + mm * 0.5, mm * 6
+    sec = (t * 6) % 360
+    return ('<rect width="1080" height="1920" fill="#232a5c"/>'
+            f'<circle cx="540" cy="900" r="400" fill="#f6f3ec" stroke="{INK}" stroke-width="26"/>'
+            + "".join(f'<line x1="540" y1="540" x2="540" y2="{580 if k % 3 else 610}" stroke="{INK}" stroke-width="{10 if k % 3 else 18}" '
+                      f'transform="rotate({k * 30} 540 900)"/>' for k in range(12))
+            + f'<line x1="540" y1="900" x2="540" y2="680" stroke="{INK}" stroke-width="30" stroke-linecap="round" transform="rotate({ah:.1f} 540 900)"/>'
+            f'<line x1="540" y1="900" x2="540" y2="590" stroke="{INK}" stroke-width="18" stroke-linecap="round" transform="rotate({am:.1f} 540 900)"/>'
+            f'<line x1="540" y1="960" x2="540" y2="560" stroke="#e8505b" stroke-width="7" transform="rotate({sec:.1f} 540 900)"/>'
+            f'<circle cx="540" cy="900" r="22" fill="{INK}"/>'
+            f'<text x="540" y="1460" text-anchor="middle" font-family="Anton" font-size="140" fill="#ff4d5e">{text}</text>')

@@ -1,0 +1,46 @@
+name: Yeni sezon geçiş testi (yüklemez)
+
+# Seri bittiğinde ne olacağını prova eder: durum dosyasının kopyasında Part 30'u bitmiş sayar,
+# hazır sezonun (Okulda Kimse Yok) Part 1'ini Gemini ile yazar, seslendirir, hareketli çizimle üretir.
+# YouTube'a YÜKLEMEZ, seri hafızasını DEĞİŞTİRMEZ (commit yok); videoyu Releases'a koyar.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
+      - run: pip install -r requirements.txt
+      - name: Seri bitmiş gibi yap + yeni sezonu aç (sadece bu çalışmada)
+        run: |
+          python - <<'PY'
+          import json, yaml
+          s = json.load(open("state/series.json"))
+          s["next_part"] = 31
+          s["last_publish_at"] = "2026-12-18T17:00:00+03:00"
+          json.dump(s, open("state/series.json", "w"), ensure_ascii=False, indent=2)
+          c = open("config.yaml").read().replace("auto_new_series: false", "auto_new_series: true")
+          open("config.yaml", "w").write(c)
+          PY
+      - name: Part 1 üret (yüklemeden)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py --no-upload && cat state/series.json | head -c 600
+      - name: Releases'a koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(ls output/part_001/part_001.mp4)
+          cp output/part_001/script.json output/part_001/senaryo.json
+          gh release create "sezon-test-$GITHUB_RUN_ID" "$f" output/part_001/senaryo.json output/part_001/bilgiler.txt \
+            --title "Yeni sezon geçiş testi: Okulda Kimse Yok Part 1" --notes "Otomatik akış provası, yüklenmedi." \
+            --prerelease --latest=false

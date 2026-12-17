@@ -74,12 +74,49 @@ PART_SCHEMA = {
 }
 
 
-def next_season(cfg):
-    """Sıradaki sezonun hazır dosyası (config: series.next_season) varsa içeriği."""
+def _v3_schema(names):
+    from . import anim
+    scene = {
+        "type": "OBJECT",
+        "properties": {
+            "narration": {"type": "STRING"},
+            "caption": {"type": "STRING"},
+            "setting": _enum(anim.SETTINGS),
+            "shot": _enum(anim.SHOTS, "wide: mekân + karakterler; medium: bel üstü (1-2 kişi konuşma); "
+                                      "close: tek yüz yakın (duygu/şok anı); object: nesne tam ekran"),
+            "night": {"type": "BOOLEAN"},
+            "lights": _enum(anim.LIGHTS, "flicker: lamba titrer (gerilim); dark: ışıklar söner"),
+            "characters": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+                "name": _enum(names),
+                "emotion": _enum(anim.EMOTIONS),
+                "action": _enum(anim.ACTIONS, "idle: durur; talk: konuşur (el hareketi); walk_in: yandan girip durur; "
+                                              "walk_toward: kameraya yürür; phone: telefona bakar; flinch: irkilir; "
+                                              "look_back: omzunun üstünden arkaya bakar; run: koşarak geçer")},
+                "required": ["name", "emotion", "action"]}},
+            "speaker": {"type": "STRING", "description": "Bu sahnede ağzı oynayan karakter adı (anlatıcı ekrandaysa o); yoksa none"},
+            "object": {"type": "OBJECT", "properties": {
+                "type": _enum(anim.OBJECTS),
+                "text": {"type": "STRING", "description": "telefon mesajı / not / kapı yazısı / takvim tarihi / foto altı / saat (03:17)"},
+                "sender": {"type": "STRING", "description": "telefon mesajını gönderen"}},
+                "required": ["type"]},
+            "effect": _enum(anim.EFFECTS, "şok anlarında shake veya flash_red"),
+            "shadow": {"type": "BOOLEAN", "description": "arka planda karanlık siluet belirir (yalnız en gerilimli 1 sahnede)"},
+        },
+        "required": ["narration", "caption", "setting", "shot", "night", "lights", "characters", "speaker",
+                     "object", "effect", "shadow"],
+    }
+    return dict(PART_SCHEMA, properties=dict(PART_SCHEMA["properties"], scenes={"type": "ARRAY", "items": scene}))
+
+
+def next_season(cfg, current=None):
+    """Sıradaki sezonun hazır dosyası (config: series.next_season) varsa içeriği.
+    current: şu anki seri adı; aynı sezon iki kez başlamasın."""
     path = cfg["series"].get("next_season")
     if path and os.path.exists(path):
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
+            season = json.load(f)
+        if current is None or season.get("series_title") != current:
+            return season
     return None
 
 
@@ -96,8 +133,20 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
-def new_series(cfg):
+def new_series(cfg, prev=None):
+    """prev: biten serinin durumu. Hazır sezon dosyası varsa o başlar; ilk partı, önceki serinin son yayın
+    gününün ertesine (ilk yayın saatine) düşer — final partı "yarın" diye duyurur."""
     s = cfg["series"]
+    season = next_season(cfg, (prev or {}).get("bible", {}).get("series_title"))
+    if season:
+        state = {"bible": season, "next_part": 1, "parts": []}
+        last = (prev or {}).get("last_publish_at")
+        if last:
+            import datetime as dt
+            d = dt.datetime.fromisoformat(last)
+            state["last_publish_at"] = d.replace(hour=23, minute=59, second=0).isoformat()
+        save_state(state)
+        return state
     prompt = f"""Sen viral YouTube Shorts hikâye serileri yazan bir senaristsin.
 {s['language']} dilinde, {s['total_parts']} parttan oluşan, her partı ~{s['part_seconds']} saniyelik dikey
 çizgi film olacak bir seri kurgula. Seri, UZUN BİR FİLMİN PARÇALARA BÖLÜNMÜŞ HALİ gibi hissettirmeli:
@@ -116,15 +165,17 @@ Kurallar:
 
 
 def write_part(cfg, state):
-    s = cfg["series"]
+    s = dict(cfg["series"])
     n = state["next_part"]
     bible = state["bible"]
+    v3 = bible.get("art") == "v3"
+    s.update({k: bible[k] for k in ("part_seconds", "scenes_per_part", "total_parts") if k in bible})
     prev = "\n".join(f"Part {p['n']}: {p['summary']}" for p in state["parts"][-8:]) or "(ilk part)"
     beat = bible["arc"][n - 1] if n - 1 < len(bible["arc"]) else "Seriyi tatmin edici şekilde bitir."
     chars = "\n".join(f"- {c['name']}: {c['role']}" for c in bible["characters"])
     words = int(s["part_seconds"] * 1.8)
     last = n >= s["total_parts"]
-    nxt = next_season(cfg)
+    nxt = next_season(cfg, bible["series_title"])
     announce = (f' EN SON CÜMLE yeni seriyi duyursun, tam olarak: "Yarın yeni bir hikâye başlıyor: {nxt["series_title"]}."'
                 if nxt else "")
     prompt = f"""Seri: "{bible['series_title']}" — {bible['logline']}
@@ -160,6 +211,26 @@ KURALLAR
   (ör. "Sence mesajı kim gönderdi?", "Sen olsan kapıyı açar mıydın?"). Cevabı tek kelimeyle yazılabilsin.
 - "yt_title": somut bir nesne/olay/şok içersin ("Şehir Kararıyor!" gibi belirsiz değil, "Şaltere Dokundum, Bütün Şehir Karardı" gibi).
 - "summary": bu partta olanların 1-2 cümlelik özeti (sonraki partlar için hafıza)."""
-    part = gemini.text_json(cfg["models"]["text"], prompt, PART_SCHEMA)
+    schema = PART_SCHEMA
+    if v3:
+        names = [c["name"] for c in bible["characters"]]
+        rules = "\n".join(f"- {r}" for r in bible.get("rules", []))
+        a, b = prompt.split("- Görsel seçimler:")
+        tail = b[b.index('- "hook_caption"'):]
+        prompt = a + f"""- Dünyanın kuralları (bunlara uy, çelişme):
+{rules}
+- GÖRSEL PLAN (hareketli çizgi film; her sahne ayrı bir çekim):
+  * SAHNE 1: shot="close", anlatıcı {names[0]} ekranda, şok/korku duygusu (hook'un yüzü).
+  * Anlatıcı {names[0]}; ekrandaysa speaker="{names[0]}". Başka karakter konuşuyorsa (anlatım onun sözünü aktarıyorsa) speaker o karakter.
+  * Karakterler sadece: {", ".join(names)}. Sahne başına en fazla 2 karakter. object sahnesinde characters boş dizi.
+  * En az 2 "object" sahnesi (telefon mesajı, not, takvim, kilitli kapı, anahtar, saat, fotoğraf, hoparlör...) ve
+    en az 2 farklı mekân kullan. Aynı çekim türü art arda 2'den fazla gelmesin (wide/medium/close/object karışık).
+  * Hareket (action) anlatımla uyumlu: içeri girerken walk_in, yaklaşırken walk_toward, şokta flinch, arkadan ses gelince look_back.
+  * Gece / ışık sönmesi / gerilim için night, lights ("flicker"/"dark"). En gerilimli 1 sahnede shadow=true olabilir.
+  * object.text kısa olsun (telefon mesajı en fazla 8 kelime; kapı/takvim yazısı en fazla 3 kelime). object yoksa type="none".
+  * effect: şok anında shake veya flash_red; diğerlerinde none.
+""" + tail
+        schema = _v3_schema(names)
+    part = gemini.text_json(cfg["models"]["text"], prompt, schema)
     part["n"] = n
     return part

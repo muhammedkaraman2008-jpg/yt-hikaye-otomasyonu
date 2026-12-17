@@ -274,9 +274,16 @@ def face(c, pose, uid, skin, hair_col, rim):
                  f'<ellipse cx="127" cy="-74" rx="4" ry="8" fill="#ffffff"/></g>')
     if acc == "glasses":
         f.append(_accessory(acc))
+    if acc == "mustache":                    # gür, mürekkep hatlı bıyık (konuşunca hafif oynar)
+        mo = pose.get("mouth", 0.0) * 6
+        mc = _shade(hair_col, 0.8) if hair_col else "#4a3426"
+        f.append(f'<path d="M -70 {84 + mo:.1f} Q -40 {52 + mo:.1f} 0 66 Q 40 {52 + mo:.1f} 70 {84 + mo:.1f} '
+                 f'Q 38 {78 + mo:.1f} 0 82 Q -38 {78 + mo:.1f} -70 {84 + mo:.1f} Z" fill="{mc}" {_ink(8)}/>'
+                 f'<path d="M -40 66 Q -20 60 -6 68 M 40 66 Q 20 60 6 68" stroke="#ffffff" stroke-width="4" '
+                 f'opacity="0.3" fill="none" stroke-linecap="round"/>')
     p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{"".join(f)}</g>')
     p.append(f'<g transform="translate({fx * 0.35:.1f},0)">{front}'
-             + (_accessory(acc) if acc in ("headphones", "beard", "mustache") else "") + "</g>")
+             + (_accessory(acc) if acc in ("headphones", "beard") else "") + "</g>")
     # kaşlar saçın üstünde (çizgi film geleneği): ifade hiç kaybolmasın
     p.append(f'<g transform="translate({fx:.1f},0) scale({squash:.3f},1)">{brows(P, hair_col, skin if style != "bald" else None, emo == "thinking", t, fear)}</g>')
     return "".join(p)
