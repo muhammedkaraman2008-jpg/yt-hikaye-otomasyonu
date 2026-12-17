@@ -36,6 +36,7 @@ def _headline(title):
     """'El Yazısını Kim Taklit Etti? | 03:17 Mesajları Part 8' -> 'EL YAZISINI KİM TAKLİT ETTİ?'"""
     t = title.split("|")[0].strip()
     t = re.sub(r"\s*part\s*\d+\s*$", "", t, flags=re.I)
+    t = re.sub(r"[^\w\s.,!?…'’:;\-–()%&]", "", t).strip()   # emoji kapak fontunda kutu olarak çıkıyordu
     return _upper_tr(t)
 
 

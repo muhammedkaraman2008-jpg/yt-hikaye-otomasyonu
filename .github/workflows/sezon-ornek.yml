@@ -1,0 +1,30 @@
+name: Yeni sezon örneği (Okulda Kimse Yok Part 1)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
+      - run: pip install -r requirements.txt
+      - name: Örnek videoyu üret (Gemini sesiyle)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: mkdir -p output && python scripts/sezon_ornek.py output/okulda_kimse_yok_part1.mp4
+      - name: Releases'a koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "sezon-ornek-$GITHUB_RUN_ID" output/okulda_kimse_yok_part1.mp4 output/okulda_kimse_yok_part1_kapak.png \
+            --title "Yeni sezon örneği: Okulda Kimse Yok Part 1" --notes "Hareketli çizim (v3) örneği, yüklenmedi." \
+            --prerelease --latest=false

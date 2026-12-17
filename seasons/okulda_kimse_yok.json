@@ -1,0 +1,48 @@
+{
+  "series_title": "Okulda Kimse Yok",
+  "logline": "Arda bir sabah okula gelir ve 1200 öğrencili okulda kimse yoktur; çaylar hâlâ sıcak, çantalar sıralarda. Hoparlörden kendi sesi onu 3. kata çağırır. Okul her gece 03:17'de baştan başlayan bir döngüye hapsolmuştur ve çıkış yolunu bilen tek kişi, yarının Arda'sıdır.",
+  "art": "v3",
+  "characters": [
+    {"name": "Arda", "role": "Boş okulda uyanan, hikâyeyi anlatan 15 yaşındaki lise öğrencisi", "skin": "light", "hair_style": "bowl", "hair_color": "black", "top_color": "navy", "accessory": "none"},
+    {"name": "Defne", "role": "Okulda saklanan, 2009'dan beri döngüde kalmış ama hiç yaşlanmamış gizemli kız", "skin": "medium", "hair_style": "long", "hair_color": "red", "top_color": "green", "accessory": "none"},
+    {"name": "Rıza Amca", "role": "Okulun yaşlı hademesi; döngünün kurallarını bilen ama hep yarım konuşan tek yetişkin", "skin": "tan", "hair_style": "bald", "hair_color": "brown", "top_color": "yellow", "accessory": "mustache"}
+  ],
+  "rules": [
+    "Okul her gece 03:17'de sıfırlanır; çaylar yine sıcak, çantalar yine yerinde olur.",
+    "Hoparlördeki ses Arda'nın bir sonraki günkü (yarınki) halidir; her gün bir adım ilerideki ipucunu verir.",
+    "3. kat kilitlidir; anahtar her gün başka bir yerde saklıdır.",
+    "Okuldan çıkış kapısı ancak 'kimse yokken' yani döngüdeki herkes aynı anda dışarı adım atınca açılır."
+  ],
+  "arc": [
+    "Arda sabah okula gelir, okul bomboş; çaylar sıcak, çantalar sıralarda. Annesinin telefonu kendi dolabından çalar, ekranda 'Arkanı dönme' yazar. Zil çalar, hoparlörden KENDİ sesi: 'Arda, 3. kata gel.'",
+    "Arda merdivenlere koşar; 3. kat demir kapıyla kilitli. Kapının arkasından biri tıklatır ve fısıldar: 'Anahtar müdürün odasında.'",
+    "Müdürün odasında masa takvimi 18 Aralık 2009'da kalmış. Çekmecede Arda'nın bugünkü fotoğrafı var, arkasında 'Bugün 1. gün' yazıyor.",
+    "Kütüphanede bir kız kitap okurken bulunur: Defne. 'Sen de mi geldin? Ben 2009'dan beri buradayım' der ve kaçar.",
+    "Arda Defne'yi spor salonuna kadar takip eder; Defne tribünlerin altında 'GÜN 5.847' yazan çentikler gösterir.",
+    "Kantinde tost makinesi kendi kendine çalışır; tostun üstüne ketçapla '03:17' yazılmıştır. Defne: 'O saatte her şey sıfırlanıyor.'",
+    "Arda ve Defne saat 03:17'ye kadar uyanık kalmayı dener; saat gelince ışıklar söner ve Arda sırasında uyanır, yine sabah.",
+    "Arda döngüyü anlar ama bu sefer tahtada kendi el yazısıyla 'DEFNE'YE GÜVENME' yazdığını görür.",
+    "Defne'nin dolabında 2009 tarihli bir gazete: 'Okulda kaybolan öğrenci bulunamadı'; fotoğraftaki öğrenci Arda'ya benziyor.",
+    "BÜYÜK TERS KÖŞE: Hoparlör odasına giren Arda mikrofonun başında kendini bulur, yarınki halini. Yarının Arda'sı: 'Ben senim. 3. kata gitme.' der ve kaybolur.",
+    "Arda ilk kez hademe Rıza Amca'yla karşılaşır; Rıza Amca onu görünce çayını düşürür: 'Sen yine mi geldin evlat?'",
+    "Rıza Amca'nın kulübesinde yüzlerce anahtar asılı; her birinin üstünde bir tarih var, en yenisi bugünün tarihi.",
+    "Rıza Amca kuralları yarım anlatır: 'Bu okulda kimse yokken kapı açılır.' Defne bu cümleyi duyunca bembeyaz olur.",
+    "Kimya laboratuvarında dolaplarda 'Arda – Gün 1', 'Arda – Gün 2' etiketli şişeler var; içlerinde ses kayıtları.",
+    "Arda kayıtları dinler: her birinde kendi sesi farklı bir ipucu veriyor; son kayıt yarıda kesiliyor: 'Defne aslında...'",
+    "Defne itiraf eder: 2009'da arkadaşını okulda bırakıp çıkmaya çalışmış, kapı kapanmış. O arkadaşın adı da Arda'ymış.",
+    "Okulun bodrumunda ikinci bir zil sistemi bulunur; zil saat 03:17'ye ayarlı, kablo 3. kata çıkıyor.",
+    "Arda kabloyu keser; zil çalmaz ama koridordaki tüm saatler 03:17'de durur ve okul titremeye başlar.",
+    "Rıza Amca öfkelenir: 'Zili sustursan okul seni bırakmaz, seni yutar!' ve 3. katın anahtarını havalandırmaya atar.",
+    "BÜYÜK TERS KÖŞE: Havalandırmadan geçen Arda 3. kata çıkar; koridor 1200 öğrenciyle dolu ama hepsi donmuş, hepsi kapıya bakıyor.",
+    "Donmuş öğrencilerin arasında Arda kendi sınıf arkadaşlarını görür; tahtada 'KİMSE YOKKEN' yazısının altında 1200 çentik var.",
+    "Defne anlar: okuldaki herkes burada, 'kimse yok' çünkü herkes 3. katta donmuş. Kapının açılması için herkesin uyanması lazım.",
+    "Hoparlörden yarının Arda'sı son kez konuşur: 'Herkesi aynı anda uyandırmanın tek yolu: zil, ama gerçek saatte.'",
+    "Arda ve Defne okulun gerçek saatini bulmak için Rıza Amca'nın cep saatini çalar; saat 2009'dan beri hiç durmamış.",
+    "Rıza Amca yakalar ve gerçeği anlatır: 2009'da zili 03:17'ye ayarlayan kendisidir, kaybolan torununu geri getirmek için.",
+    "Rıza Amca'nın torunu Defne'dir. Defne dedesinin yüzüne ilk kez dikkatle bakar ve onu tanır.",
+    "Rıza Amca yardım etmeyi kabul eder; üçü zili gerçek saate kurar ama zil için okulda birinin geride kalması gerekir.",
+    "Rıza Amca geride kalmaya karar verir; Arda ve Defne'ye çay koyar: 'Bu sefer soğumadan için.'",
+    "Zil gerçek saatte çalar, 1200 öğrenci aynı anda uyanır ve kapıya koşar; Arda dışarı adım atarken arkasında Rıza Amca'nın el salladığını görür.",
+    "FİNAL: Arda kendi yatağında uyanır, tarih 18 Aralık, telefon 03:17'de titrer; mesaj kendi numarasından: 'Defne bugün sınıfa yeni geliyor. Ona çay ısmarla.' Okulda yeni öğrenci Defne'dir ve Arda'yı tanır."
+  ]
+}
