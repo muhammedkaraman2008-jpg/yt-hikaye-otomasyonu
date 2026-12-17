@@ -91,14 +91,14 @@ def produce(cfg, upload):
     part["layers"] = layers
 
     # Seslendirme + kurgu + kalite kontrolü. Ses modeli bazen metinde olmayan sözler ekler;
-    # kontrol geçmezse ses yeniden alınır (önce tek istek, sonra sahne sahne), en fazla 3 deneme.
+    # kontrol geçmezse ses yeniden alınır (iki kez tek istek, son çare sahne sahne), en fazla 3 deneme.
     from src import qa
     texts = [sc["narration"] for sc in part["scenes"]]
     wavs = [f"{work}/scene_{i:02d}.wav" for i in range(len(texts))]
     spd = cfg["voice"].get("syllables_per_sec")
     for attempt in range(3):
         ok = False
-        if attempt == 0:
+        if attempt < 2:  # tek istek: bütün sahneler aynı ses tonunda (ayrı isteklerde ses kalınlaşıp incelebiliyor)
             try:
                 ok = gemini.tts_part(cfg["models"]["tts"], texts, cfg["voice"]["name"], wavs, spd)
             except gemini.GeminiError:
