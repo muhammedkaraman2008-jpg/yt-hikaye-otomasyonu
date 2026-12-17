@@ -134,7 +134,7 @@ def _locks(tips, sweep=14):
     return " ".join(d)
 
 
-def hair(style, color, uid, skin):
+def hair(style, color, uid, skin, sway=0.0):
     """(arka, ön, alın gölgesi) üçlüsü döner."""
     dark, light = _shade(color, 0.62), _shade(color, 2.4 if _lum(color) < 0.2 else 1.35)
     if style == "bald":
@@ -166,7 +166,7 @@ def hair(style, color, uid, skin):
     cid = f"hf{uid}"
     # tepe tutamı
     cow = (f'<path d="M -20 -232 Q -6 -300 58 -296 Q 20 -280 18 -236 Q 40 -284 92 -270 Q 50 -258 40 -228 Z" '
-           f'fill="{color}" {_ink(10)}/>')
+           f'fill="{color}" {_ink(10)} transform="rotate({sway:.1f} 10 -232)"/>')
     strands = "".join(f'<path d="M {x0} {y0} Q {x0 + 18} {(y0 + y1) / 2} {x1} {y1}" fill="none" stroke="{dark}" '
                       f'stroke-width="6" stroke-linecap="round"/>'
                       for x0, y0, x1, y1 in ((-60, -200, -84, -110), (10, -214, 0, -120), (80, -196, 96, -110),
@@ -198,7 +198,7 @@ def face(c, pose, uid, skin, hair_col, rim):
     iris = c.get("iris") or c2._iris_color(c.get("name", "x"))
     fx = turn * 54
     squash = 1 - abs(turn) * 0.16
-    back, front, hshadow = hair(style, hair_col, uid, skin)
+    back, front, hshadow = hair(style, hair_col, uid, skin, pose.get("hair", 0.0))
     shade = _shade(skin, 0.83)
     p = [back]
     for side in (-1, 1):                      # kulaklar
@@ -221,7 +221,7 @@ def face(c, pose, uid, skin, hair_col, rim):
              f'<path d="{HEAD}" fill="none" {_ink(13)}/>')
     f = [f'<ellipse cx="-96" cy="64" rx="30" ry="15" fill="#ff7a7a" opacity="0.32"/>'
          f'<ellipse cx="96" cy="64" rx="30" ry="15" fill="#ff7a7a" opacity="0.32"/>',
-         eyes(emo, pose.get("blink", False), iris, skin, uid, turn), nose(skin),
+         eyes(emo, pose.get("blink", False), iris, skin, uid, pose.get("look", turn)), nose(skin),
          mouth(emo, pose.get("mouth", 0.0), skin, uid)]
     if emo in ("scared", "worried", "shocked"):
         f.append(f'<path d="M 132 -110 Q 112 -66 132 -52 Q 152 -66 132 -110 Z" fill="#a8e0f7" {_ink(5)}/>')

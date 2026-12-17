@@ -60,8 +60,8 @@ FG = "<!--FG-->"
 
 
 def cam(body, zoom, cx, cy, shake=0.0, t=0.0):
-    sx = math.sin(t * 61) * shake + math.sin(t * 37) * shake * 0.5
-    sy = math.cos(t * 53) * shake
+    sx = math.sin(t * 61) * shake + math.sin(t * 37) * shake * 0.5 + math.sin(t * 0.83) * 5 + math.sin(t * 1.7) * 2
+    sy = math.cos(t * 53) * shake + math.sin(t * 0.61 + 1) * 4
     g = f'<g transform="translate({540 - cx * zoom + sx:.1f},{960 - cy * zoom + sy:.1f}) scale({zoom:.4f})">'
     if FG in body:                       # karakter var: arka plan / ön plan ayrı katman (alan derinliği için)
         bg, fg = body.split(FG, 1)
@@ -86,7 +86,8 @@ def s_hook(u, D, T):
         return cam(body, 1.6 + u * 0.4, 540 + math.sin(T * 90) * 6, 900, 18, T), over
     v = u - 0.5
     p = rig.idle(T, emotion="shocked")
-    p.update(turn=0.65 * math.sin(v * 2.4), blink=False)            # sağa sola bakınıyor
+    p.update(turn=0.6 * math.sin(v * 2.4), look=0.95 * math.sin(v * 2.4 + 0.45), blink=False)   # gözler önden gider
+    p["hair"] += -6 * math.cos(v * 2.4)
     flick = (lambda i, tt: sets.default_flick(i, tt) if i != 1 else (0.2 if math.sin(tt * 19) > 0.4 else 1.0))
     body = sets.corridor(T, flick) + fig(p, x=540, y=1540, sc=0.7)
     z = rig.lerp(1.0, 2.5, rig._ease(v / 0.45)) + 0.12 * max(0.0, v - 0.45) / D   # sert zoom + yavaş itiş
@@ -96,15 +97,21 @@ def s_hook(u, D, T):
 
 def s_class(u, D, T):
     k = u / D
-    if u < D * 0.55:
-        p = rig.walk(T, emotion="worried")
-        x = rig.lerp(-120, 300, u / (D * 0.55))
+    sc, spd, st = 0.95, 0.85, 0.8
+    v = rig.walk_speed(spd, st, sc)
+    stop = min(D * 0.5, 420 / v)            # kadrajın hemen dışından girer
+    x0 = 300 - v * stop
+    w = rig.walk(T, speed=spd, stride=st, emotion="worried")
+    if u < stop:
+        p, x = w, x0 + v * u
     else:
-        p = rig.idle(T, emotion="worried")
-        p["turn"] = 0.6 * rig._ease((u - D * 0.55) / 0.4)
-        x = 300
-    p["blink"] = rig.blinker(T, 0.7)
-    body = sets.classroom(T) + fig(p, x=x, y=1800, sc=0.95)
+        e = (u - stop) / 0.35
+        ee = min(1.0, e)
+        x = 300 + v * 0.35 * (ee - ee * ee / 2)                      # sabit yavaşlamayla durur
+        p = rig.blend(w, rig.idle(T, emotion="worried"), e)
+        p = rig.look_turn(p, T, T - u + stop + 0.25, 0.7)                  # çaya doğru döner
+    p["blink"] = p.get("blink") or rig.blinker(T, 0.7)
+    body = sets.classroom(T) + fig(p, x=x, y=1800, sc=sc)
     return cam(body, rig.lerp(1.05, 1.15, k), 540, 1100, t=T), ""
 
 
@@ -114,24 +121,26 @@ def s_tea(u, D, T):
 
 
 def s_call(u, D, T):
-    lit = 1.0
-    base = rig.idle(T, prop="phone", lit=lit, emotion="worried")
-    base.update(rsh=-20, rel=150, head=4)        # telefon kulağa / yüze yakın
+    t0 = T - u
+    base = rig.raise_phone(T, t0, prop="phone", lit=1.0, emotion="worried")
     ring = D * 0.45
     if u > ring:
-        p = rig.flinch(T, T - u + ring, **base)
-        p["turn"] = 0.7 * rig._ease((u - ring - 0.2) / 0.4)
+        p = rig.flinch(T, t0 + ring, **base)
+        p["emotion"] = "shocked"
+        p = rig.look_turn(p, T, t0 + ring + 0.35, 0.7)
         shake = 10 * math.exp(-(u - ring) * 3)
     else:
         p, shake = base, 0
-    p["blink"] = rig.blinker(T) if u < ring else False
+        p["blink"] = rig.blinker(T)
     body = sets.corridor(T) + fig(p, x=400, y=1560, sc=0.72)
     return cam(body, rig.lerp(2.3, 2.5, u / D), 470, 1120, shake, T), ""
 
 
 def s_walk(u, D, T):
     k = u / D
-    p = rig.walk_toward(T * 0.75, emotion="scared", blink=rig.blinker(T))
+    p = rig.walk_toward(T * 0.7, emotion="scared", blink=rig.blinker(T))
+    p["head"] += math.sin(T * 47) * 0.8                      # korkudan hafif titreme
+    p = rig.look_turn(p, T, T - u + D * 0.6, -0.35) if u > D * 0.6 else p   # bir an omzunun üstünden bakar
     body = sets.corridor(T) + fig(p, x=540, y=rig.lerp(1300, 1560, k), sc=rig.lerp(0.5, 0.72, k))
     return cam(body, rig.lerp(1.5, 1.9, k), 540, 1150, t=T), ""
 
@@ -152,16 +161,16 @@ def s_bell(u, D, T):
 
 
 def s_end(u, D, T):
-    base = rig.idle(T, emotion="shocked")
-    p = rig.flinch(T, T - u + 0.15, **base)
-    turn = rig._ease((u - 0.5) / 0.35)
-    p.update(turn=0.75 * turn, mouth=0.5)
+    t0 = T - u
+    p = rig.flinch(T, t0 + 0.15, **rig.idle(T, emotion="shocked"))
+    p = rig.look_turn(p, T, t0 + 0.55, 0.75, dur=0.9)          # yavaş, isteksiz dönüş
+    p.update(mouth=0.35 + 0.15 * math.sin(T * 9))
     glow = rig._ease((u - 0.6) / 0.6)
     flick = (lambda i, tt: 0.15 if i in (2, 3) else 1.0)
     body = sets.corridor(T, flick) + sets.figure_shadow(540, 905, 0.5, glow) + fig(p, x=380, y=1560, sc=0.72)
     over = f'<rect width="1080" height="1920" fill="#ff1e3c" opacity="{0.14 * glow:.2f}"/>'
     shake = 12 * math.exp(-u * 3)
-    return cam(body, rig.lerp(2.6, 2.9, rig._ease(u / D)), 470, 1010, shake, T), over
+    return cam(body, rig.lerp(2.6, 2.9, rig._ease(u / D)), 425, 1010, shake, T), over
 
 
 FUNCS = {"hook": s_hook, "class": s_class, "tea": s_tea, "call": s_call, "walk": s_walk,
