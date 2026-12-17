@@ -18,7 +18,7 @@ Sıradaki Part'ta gizem ve gerilim hikâyelerini animasyonla, part part anlatıy
 
 📺 Şu an yayında: 03:17 Mesajları
 🆕 Yakında yeni sezon: Okulda Kimse Yok
-🕓 Her gün 3 yeni part: 12:00 · 16:00 · 20:00
+🕓 Her gün 3 yeni part: 17:00 · 19:00 · 21:00
 ▶️ Her videonun açıklamasında Part 1 linki var, seriyi baştan izle
 🔔 Abone ol, hiçbir partı kaçırma
 

@@ -125,6 +125,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                   f"{{\\pos(540,1420)\\fscx40\\fscy40\\t(0,200,\\fscx106\\fscy106)\\t(200,300,\\fscx100\\fscy100)}}{q}")
         ev.append(f"Dialogue: 5,{_ts(qs + 0.35)},{_ts(total + tail)},CtaSub,,0,0,0,,"
                   f"{{\\pos(540,1530)\\fad(150,0)}}YORUMA YAZ ↓")
+        if not last_part:
+            ev.append(f"Dialogue: 5,{_ts(total + 0.2)},{_ts(total + tail)},Cta,,0,0,0,,"
+                      f"{{\\pos(540,1680)\\fscx60\\fscy60\\fad(150,0)}}ABONE OL, KAÇIRMA")
     t = 0.0
     pop = r"{\fscx60\fscy60\t(0,180,\fscx108\fscy108)\t(180,280,\fscx100\fscy100)}"
     for i, (sc, d) in enumerate(zip(scenes, durations)):
