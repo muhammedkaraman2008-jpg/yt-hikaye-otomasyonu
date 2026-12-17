@@ -127,10 +127,9 @@ def _pose(ch, slot, n, u, D, T, stage):
             p = rig.look_turn(p, T, t0 + D * 0.6, -0.35)
         y, sc = rig.lerp(y - 280 * sc, y, k), rig.lerp(sc * 0.72, sc, k)
     elif act == "run":
-        v = 900 * sc
-        side = -1 if slot == 0 else 1
+        side = -1 if slot == 0 else 1                  # kadrajın içinde bir yandan öbürüne koşar
         p = rig.run(Tk, emotion=emo, face=-side)
-        x = x + side * (v * D / 2 - v * u) * 0.6
+        x = x + side * 300 * (1 - 2 * rig._ease(u / D)) * (1 if n == 1 else 0.4)
     elif act == "phone":
         base = rig.raise_phone(Tk, t0 + 0.1, prop="phone", lit=1.0, emotion=emo, face=face)
         p = base
@@ -227,7 +226,11 @@ def scene_body(i, sc, u, D, T):
     chars = [c for c in (sc.get("characters") or []) if c.get("name") in cast][:2]
     if shot != "object" and not chars and not sc.get("shadow"):
         shot = "wide"
-    obj_shot = shot == "object" or (shot != "object" and not chars and (sc.get("object") or {}).get("type", "none") != "none")
+    ue, De = u, D                                   # efektler sahnenin kendi zamanıyla
+    has_obj = (sc.get("object") or {}).get("type", "none") in OBJECTS[1:]
+    obj_shot = shot == "object" or (not chars and has_obj)
+    if not obj_shot and chars and has_obj and i > 0 and u > D * 0.55:   # karakter + nesne: sonda nesneye kesme
+        obj_shot, u, D = True, u - D * 0.55, D * 0.45
     st = sc.get("setting") if sc.get("setting") in STAGE else "corridor"
     night = bool(sc.get("night")) or sc.get("lights") == "dark"
     k = u / D
@@ -272,15 +275,15 @@ def scene_body(i, sc, u, D, T):
     shake = 0.0
     eff = sc.get("effect", "none")
     if eff in ("shake", "flash_red", "flash_white"):
-        shake = 12 * math.exp(-u * 3)
-    if eff == "flash_red" and u < 0.3:
-        over += f'<rect width="1080" height="1920" fill="#ff1e3c" opacity="{0.35 * (1 - u / 0.3):.2f}"/>'
-    if eff == "flash_white" and u < 0.15:
+        shake = 12 * math.exp(-ue * 3)
+    if eff == "flash_red" and ue < 0.3:
+        over += f'<rect width="1080" height="1920" fill="#ff1e3c" opacity="{0.35 * (1 - ue / 0.3):.2f}"/>'
+    if eff == "flash_white" and ue < 0.15:
         over += '<rect width="1080" height="1920" fill="#ffffff" opacity="0.5"/>'
     if any(c.get("action") == "flinch" for c in (sc.get("characters") or [])):
-        at = min(D * 0.35, 0.8)
-        if u > at:
-            shake = max(shake, 10 * math.exp(-(u - at) * 3))
+        at = min(De * 0.35, 0.8)
+        if ue > at and not obj_shot:
+            shake = max(shake, 10 * math.exp(-(ue - at) * 3))
     if i == 0:                                       # hook: 0.5 sn flaş ileri, sonra sert zoom
         if u < 0.5:
             dark = (lambda j, tt: 0.1)
@@ -458,7 +461,7 @@ def render_part(cfg, part, bible, work, out_mp4, silent=False):
           f"subtitles={ass}:fontsdir={render.FONT_DIR}")
     vf += (f"[sb];[4:v]scale=1080:1920[cv];[sb][cv]overlay=0:0:enable='lt(t,0.1)'[vv]" if cover else "[vv]")
     cmd += ["-filter_complex", f"{vf};{af}", "-map", "[vv]", "-map", "[a]",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4]
     subprocess.run(cmd, check=True)
     subprocess.run(["rm", "-rf", tmp])

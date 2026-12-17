@@ -7,9 +7,9 @@ series:
   part_seconds: 28          # her partın hedef uzunluğu (en iyi gidenler 24-31 sn; kısa = sonuna kadar izlenir)
   scenes_per_part: 5        # part başına sahne sayısı
   total_parts: 30           # seri kaç partta bitsin (sonra yeni seri başlar)
-  # false: seri bitince yeni seri kendiliğinden BAŞLAMAZ, sistem durur.
-  # Bir sonraki seri YENİ VİDEO FORMATIYLA yapılacak; format hazır olunca true yapılır.
-  auto_new_series: false
+  # true: seri bitince next_season'daki hazır sezon kendiliğinden başlar (yeni hareketli çizim formatıyla).
+  # false: seri bitince sistem durur.
+  auto_new_series: true
   next_season: "seasons/okulda_kimse_yok.json"   # seri bitince bu hazır sezon başlar; final partı onu duyurur
 
 models:
