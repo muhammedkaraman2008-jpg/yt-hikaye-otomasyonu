@@ -1,252 +1,91 @@
 {
   "bible": {
-    "series_title": "03:17 Mesajları",
-    "logline": "16 yaşındaki Arda, her gece 03:17'de kendi numarasından geleceği haber veren gizemli mesajlar almaya başlar ve arkadaşlarıyla birlikte şehrin ve kendi gerçekliğinin altındaki büyük sırrı çözmeye çalışır.",
+    "series_title": "Okulda Kimse Yok",
+    "logline": "Arda bir sabah okula gelir ve 1200 öğrencili okulda kimse yoktur; çaylar hâlâ sıcak, çantalar sıralarda. Hoparlörden kendi sesi onu 3. kata çağırır. Okul her gece 03:17'de baştan başlayan bir döngüye hapsolmuştur ve çıkış yolunu bilen tek kişi, yarının Arda'sıdır.",
+    "art": "v3",
+    "part_seconds": 46,
+    "scenes_per_part": 8,
+    "total_parts": 30,
     "characters": [
       {
         "name": "Arda",
-        "role": "Mesajları alan ve gizemi çözmeye çalışan liseli genç",
+        "role": "Boş okulda uyanan, hikâyeyi anlatan 15 yaşındaki lise öğrencisi",
         "skin": "light",
-        "hair_style": "spiky",
-        "hair_color": "brown",
-        "top_color": "navy",
-        "accessory": "none"
-      },
-      {
-        "name": "Zeynep",
-        "role": "Arda'nın teknoloji meraklısı en yakın arkadaşı",
-        "skin": "tan",
-        "hair_style": "curly",
+        "hair_style": "bowl",
         "hair_color": "black",
-        "top_color": "yellow",
-        "accessory": "glasses"
+        "top_color": "navy",
+        "accessory": "none",
+        "iris": "#6b4a2e"
       },
       {
-        "name": "Kaan",
-        "role": "Gizemli geçmişi olan şüpheli sınıf arkadaşı",
+        "name": "Defne",
+        "role": "Okulda saklanan, 2009'dan beri döngüde kalmış ama hiç yaşlanmamış gizemli kız",
         "skin": "medium",
-        "hair_style": "cap",
-        "hair_color": "blonde",
-        "top_color": "red",
-        "accessory": "headphones"
+        "hair_style": "long",
+        "hair_color": "red",
+        "top_color": "green",
+        "accessory": "none",
+        "iris": "#3f8a5c"
+      },
+      {
+        "name": "Rıza Amca",
+        "role": "Okulun yaşlı hademesi; döngünün kurallarını bilen ama hep yarım konuşan tek yetişkin",
+        "skin": "tan",
+        "hair_style": "bald",
+        "hair_color": "brown",
+        "top_color": "yellow",
+        "accessory": "mustache",
+        "iris": "#5a3a22"
       }
     ],
+    "rules": [
+      "Okul her gece 03:17'de sıfırlanır; çaylar yine sıcak, çantalar yine yerinde olur.",
+      "Hoparlördeki ses Arda'nın bir sonraki günkü (yarınki) halidir; her gün bir adım ilerideki ipucunu verir.",
+      "3. kat kilitlidir; anahtar her gün başka bir yerde saklıdır.",
+      "Okuldan çıkış kapısı ancak 'kimse yokken' yani döngüdeki herkes aynı anda dışarı adım atınca açılır."
+    ],
     "arc": [
-      "Arda 03:17'de kendi numarasından 'Yarın merdivenlerden inme' mesajı alır ve ertesi gün okul merdivenleri çöker; peki bu mesajı ona kim gönderdi?",
-      "Arda durumu Zeynep'e anlatır ve 03:17'de ikinci mesaj gelir: 'Kütüphanedeki 404 numaralı dolabı aç'; dolabın içinde ne bulacaklar?",
-      "Dolapta Arda'nın çocukluk fotoğrafı ve arkasında 03:17 yazar ama Arda o günü hatırlamıyordur; bu fotoğraf nerede çekildi?",
-      "Üçüncü mesaj Arda'yı uyarır: 'Kaan'a güvenme, çantasındaki siyah kutuyu kontrol et'; Arda Kaan'ın çantasını gizlice açabilecek mi?",
-      "Kaan'ın çantasında Arda'nın telefonunun birebir kopyası bulunur; Kaan Arda'yı takip mi ediyor?",
-      "Kaan yakalandığını anlayıp kaçar ve yeni bir mesaj gelir: 'Eski saat kulesine tek başına gel'; Arda tehlikeli kuleye gitmeli mi?",
-      "Saat kulesinde 03:17'de durmuş dev bir saat ve yerde eski bir günlük bulunur; bu günlüğü kim yazdı?",
-      "Günlükte Arda'nın el yazısıyla geleceğe dair tarihler yazılıdır ama Arda bunu yazmadığına emindir; el yazısını kim taklit etti?",
-      "Mesaj gelir: 'Müdürün odasındaki gizli kasayı aç, Zeynep büyük tehlikede'; Arda Zeynep'i kurtarabilecek mi?",
-      "Müdürün kasasından mesajları yollayan verici ve Zeynep'in ses kayıtları çıkar; mesajları başından beri Zeynep mi yolluyordu?",
-      "Zeynep bunu okul projesi için yaptığını iddia eder ama yeni mesaj gelir: 'Zeynep de kandırıldı, asıl tehlike telsiz kulesinde'; Zeynep doğruyu mu söylüyor?",
-      "Telsiz kulesine giderler ve 03:17 frekansında garip bir radyo yayını bulurlar; yayındaki ses kime ait?",
-      "Radyo yayınından Arda'nın kendi sesi yükselir ve gelecekteki bir felaketi haber verir; gelecekten gelen Arda geçmişe mesaj mı atıyor?",
-      "Mesaj gelir: 'Kuledeki ana şalteri 3 dakika içinde indirmezseniz tüm şehrin elektriği kesilecek'; zamanında yetişebilecekler mi?",
-      "Şalteri indirmeye çalışırlarken Kaan aniden ortaya çıkar ve onları durdurmak ister; Kaan neyi gizlemeye çalışıyor?",
-      "Kaan bu mesajların bir yapay zeka deneyi olduğunu ve durdurulmazsa şehrin dijital ağının çökeceğini söyler; Kaan haklı mı?",
-      "Yeni bir mesaj ekranı kaplar: 'Kaan yalan söylüyor, okul altındaki B-12 laboratuvarına inin'; B-12 laboratuvarı nerede?",
-      "Okulun altındaki gizli tünelden B-12 laboratuvarına ulaşırlar; burada onları nasıl bir sürpriz bekliyor?",
-      "Laboratuvarda dev bir frekans simülatörü ve Arda'nın 10 yıl sonraki fotoğrafları bulunur; bu deney ne zaman başladı?",
-      "Simülatör verileri incelendiğinde mesajların gelecekten değil paralel bir simülasyon dünyasındaki Arda'dan geldiği anlaşılır; yaşadıkları dünya gerçek mi?",
-      "Diğer dünyanın Arda'sı mesaj atar: 'Dünyanız kapatılmak üzere, ana sunucuyu sıfırlayın'; sıfırlama butonu nerede?",
-      "Ana sunucu okulun gizli deposundadır ama erişim şifresi Arda'nın unuttuğu çocukluk anısındadır; Arda anısını hatırlayabilecek mi?",
-      "Zeynep ve Kaan Arda'ya anısını hatırlatmak için eski fotoğrafları inceler ve fotoğraftaki gizemli sembolü fark ederler; sembol ne anlama geliyor?",
-      "Sembol 03:17'yi gösteren özel bir anahtarlıkla eşleşir; bu anahtarlık kimin elinde?",
-      "Mesaj gelir: 'Anahtarlık Kaan'ın boynundaki kolyenin içinde gizli'; Kaan kolyeyi Arda'ya verecek mi?",
-      "Kaan kolyeyi verir ve içinden çıkan çip sunucu şifresini çözer; şifre girilince ne değişecek?",
-      "Sunucu odasının kapıları kilitlenir ve ekranda 03:17 dakikalık bir geri sayım başlar; içeride mahsur mu kaldılar?",
-      "Zeynep son anda kapıyı hackler ama telefon ekranında son mesaj belirir: 'İçeri giren Arda ile dışarı çıkan aynı olmayacak'; bu ne demek?",
-      "Arda arkadaşlarını korumak için sunucu odasına tek başına girer ve sıfırlama düğmesine basar; dünya sıfırlanacak mı?",
-      "Arda yatağında uyanır ve saat 03:16'dır, her şeyin kabus olduğunu düşünürken 03:17'de mesaj gelir: 'Tebrikler Seviye 1 bitti, Seviye 2 başlıyor'; Arda simülasyondan hiç çıkabildi mi?"
+      "Arda sabah okula gelir, okul bomboş; çaylar sıcak, çantalar sıralarda. Annesinin telefonu kendi dolabından çalar, ekranda 'Arkanı dönme' yazar. Zil çalar, hoparlörden KENDİ sesi: 'Arda, 3. kata gel.'",
+      "Arda merdivenlere koşar; 3. kat demir kapıyla kilitli. Kapının arkasından biri tıklatır ve fısıldar: 'Anahtar müdürün odasında.'",
+      "Müdürün odasında masa takvimi 18 Aralık 2009'da kalmış. Çekmecede Arda'nın bugünkü fotoğrafı var, arkasında 'Bugün 1. gün' yazıyor.",
+      "Kütüphanede bir kız kitap okurken bulunur: Defne. 'Sen de mi geldin? Ben 2009'dan beri buradayım' der ve kaçar.",
+      "Arda Defne'yi spor salonuna kadar takip eder; Defne tribünlerin altında 'GÜN 5.847' yazan çentikler gösterir.",
+      "Kantinde tost makinesi kendi kendine çalışır; tostun üstüne ketçapla '03:17' yazılmıştır. Defne: 'O saatte her şey sıfırlanıyor.'",
+      "Arda ve Defne saat 03:17'ye kadar uyanık kalmayı dener; saat gelince ışıklar söner ve Arda sırasında uyanır, yine sabah.",
+      "Arda döngüyü anlar ama bu sefer tahtada kendi el yazısıyla 'DEFNE'YE GÜVENME' yazdığını görür.",
+      "Defne'nin dolabında 2009 tarihli bir gazete: 'Okulda kaybolan öğrenci bulunamadı'; fotoğraftaki öğrenci Arda'ya benziyor.",
+      "BÜYÜK TERS KÖŞE: Hoparlör odasına giren Arda mikrofonun başında kendini bulur, yarınki halini. Yarının Arda'sı: 'Ben senim. 3. kata gitme.' der ve kaybolur.",
+      "Arda ilk kez hademe Rıza Amca'yla karşılaşır; Rıza Amca onu görünce çayını düşürür: 'Sen yine mi geldin evlat?'",
+      "Rıza Amca'nın kulübesinde yüzlerce anahtar asılı; her birinin üstünde bir tarih var, en yenisi bugünün tarihi.",
+      "Rıza Amca kuralları yarım anlatır: 'Bu okulda kimse yokken kapı açılır.' Defne bu cümleyi duyunca bembeyaz olur.",
+      "Kimya laboratuvarında dolaplarda 'Arda – Gün 1', 'Arda – Gün 2' etiketli şişeler var; içlerinde ses kayıtları.",
+      "Arda kayıtları dinler: her birinde kendi sesi farklı bir ipucu veriyor; son kayıt yarıda kesiliyor: 'Defne aslında...'",
+      "Defne itiraf eder: 2009'da arkadaşını okulda bırakıp çıkmaya çalışmış, kapı kapanmış. O arkadaşın adı da Arda'ymış.",
+      "Okulun bodrumunda ikinci bir zil sistemi bulunur; zil saat 03:17'ye ayarlı, kablo 3. kata çıkıyor.",
+      "Arda kabloyu keser; zil çalmaz ama koridordaki tüm saatler 03:17'de durur ve okul titremeye başlar.",
+      "Rıza Amca öfkelenir: 'Zili sustursan okul seni bırakmaz, seni yutar!' ve 3. katın anahtarını havalandırmaya atar.",
+      "BÜYÜK TERS KÖŞE: Havalandırmadan geçen Arda 3. kata çıkar; koridor 1200 öğrenciyle dolu ama hepsi donmuş, hepsi kapıya bakıyor.",
+      "Donmuş öğrencilerin arasında Arda kendi sınıf arkadaşlarını görür; tahtada 'KİMSE YOKKEN' yazısının altında 1200 çentik var.",
+      "Defne anlar: okuldaki herkes burada, 'kimse yok' çünkü herkes 3. katta donmuş. Kapının açılması için herkesin uyanması lazım.",
+      "Hoparlörden yarının Arda'sı son kez konuşur: 'Herkesi aynı anda uyandırmanın tek yolu: zil, ama gerçek saatte.'",
+      "Arda ve Defne okulun gerçek saatini bulmak için Rıza Amca'nın cep saatini çalar; saat 2009'dan beri hiç durmamış.",
+      "Rıza Amca yakalar ve gerçeği anlatır: 2009'da zili 03:17'ye ayarlayan kendisidir, kaybolan torununu geri getirmek için.",
+      "Rıza Amca'nın torunu Defne'dir. Defne dedesinin yüzüne ilk kez dikkatle bakar ve onu tanır.",
+      "Rıza Amca yardım etmeyi kabul eder; üçü zili gerçek saate kurar ama zil için okulda birinin geride kalması gerekir.",
+      "Rıza Amca geride kalmaya karar verir; Arda ve Defne'ye çay koyar: 'Bu sefer soğumadan için.'",
+      "Zil gerçek saatte çalar, 1200 öğrenci aynı anda uyanır ve kapıya koşar; Arda dışarı adım atarken arkasında Rıza Amca'nın el salladığını görür.",
+      "FİNAL: Arda kendi yatağında uyanır, tarih 18 Aralık, telefon 03:17'de titrer; mesaj kendi numarasından: 'Defne bugün sınıfa yeni geliyor. Ona çay ısmarla.' Okulda yeni öğrenci Defne'dir ve Arda'yı tanır."
     ]
   },
-  "next_part": 31,
+  "next_part": 2,
   "parts": [
     {
       "n": 1,
-      "summary": "Arda gece 03:17'de kendi numarasından gelen bir uyarı mesajıyla okulda çöken merdivenlerden kurtulur ve gizemin peşine düşer.",
-      "title": "Kendi Numaramdan Gelen Gizemli Mesaj | 03:17 Mesajları Part 1",
-      "youtube_id": "MGlCcEmPa5E"
-    },
-    {
-      "n": 2,
-      "summary": "Arda durumu Zeynep'e anlatır, gece 03:17'de gelen yeni mesajla kütüphaneye giderler ve 404 numaralı dolapta 20 yıl öncesine ait, içinde Arda'nın fotoğrafı olan bir yıllık bulurlar.",
-      "title": "404 Numaralı Dolabın Sırrı | 03:17 Mesajları Part 2",
-      "youtube_id": "ny4hv14TDKI"
-    },
-    {
-      "n": 3,
-      "summary": "Arda 20 yıllık yıllıkta kendi çocukluk fotoğrafını bulur ve arkasında 03:17 yazmaktadır. Zeynep fotoğrafın çekildiği yetimhaneyi tanır, bu sırada Kaan'ın onları izlediğini fark ederler.",
-      "title": "Fotoğraftaki Büyük Sır! | 03:17 Mesajları Part 3",
-      "youtube_id": "ByXCvZV5HyA"
-    },
-    {
-      "n": 4,
-      "summary": "Arda 03:17'de gelen mesajla Kaan'ın çantasındaki siyah kutuyu kontrol eder; kutudan kendi evinin krokisi çıkar ve tam o anda Kaan'a suçüstü yakalanır.",
-      "title": "Siyah Kutudaki Korkunç Sır! | 03:17 Mesajları Part 4",
-      "youtube_id": "6LjWTa0eEHA"
-    },
-    {
-      "n": 5,
-      "summary": "Kaan'ın çantasında Arda'nın telefonunun birebir kopyası bulunur. Kaan'ın da 03:17 mesajları aldığı anlaşılır ve her iki telefon aynı anda yeni bir uyarı mesajıyla titrer.",
-      "title": "Kaan'ın Çantasındaki İkiz Telefon! | 03:17 Mesajları Part 5",
-      "youtube_id": "N_Ulwr1iizs"
-    },
-    {
-      "n": 6,
-      "summary": "Kaan yakalandığını anlayıp kaçar ve Arda'nın telefonuna eski saat kulesine tek başına gitmesi gerektiğini söyleyen yeni bir mesaj gelir.",
-      "title": "Saat Kulesindeki Gizli Tuzak | 03:17 Mesajları Part 6",
-      "youtube_id": "C4Qr1le7zAo"
-    },
-    {
-      "n": 7,
-      "summary": "Arda saat kulesine gider ve 03:17'de durmuş dev saatin altında, kendi el yazısıyla yazılmış eski bir günlük bulur.",
-      "title": "Saat Kulesindeki Gizli Günlük | 03:17 Mesajları Part 7",
-      "youtube_id": "ei9foF3rZRU"
-    },
-    {
-      "n": 8,
-      "summary": "Arda, saat kulesinde bulduğu günlükteki el yazısının kendisine ait olmadığını fark eder; tam o sırada karanlıktan yaklaşan gizli bir gölgeyle yüzleşir. Part 9 geliyor.",
-      "title": "El Yazısını Kim Taklit Etti? | 03:17 Mesajları Part 8",
-      "youtube_id": "NDd2Pm7ZQ74"
-    },
-    {
-      "n": 9,
-      "summary": "Arda, Zeynep'in tehlikede olduğuna dair bir mesaj alır ve müdürün odasındaki gizli kasayı kendi doğum tarihiyle açar; kasanın içinden Zeynep'in esir alındığını gösteren bir fotoğraf çıkar.",
-      "title": "Zeynep Ölümle Burun Buruna! | 03:17 Mesajları Part 9",
-      "youtube_id": "KMlVA2wmgCQ"
-    },
-    {
-      "n": 10,
-      "summary": "Arda, müdürün kasasında 03:17 mesajlarını atan vericiyi ve Zeynep'in ses kayıtlarını bulur. Zeynep'in arkasındaki gizem derinleşirken kapı üzerlerine kilitlenir.",
-      "title": "En Yakın Arkadaşımın İhaneti mi? | 03:17 Mesajları Part 10",
-      "youtube_id": "5P_C4uMdJ9U"
-    },
-    {
-      "n": 11,
-      "summary": "Zeynep mesajların okul projesi olduğunu iddia eder fakat 03:17'den gelen yeni mesaj Zeynep'in de kandırıldığını ve asıl tehlikenin telsiz kulesinde olduğunu söyler.",
-      "title": "Zeynep De Kandırıldı Mı? | 03:17 Mesajları Part 11",
-      "youtube_id": "qItHHTsNbZI"
-    },
-    {
-      "n": 12,
-      "summary": "Arda ve Zeynep telsiz kulesinde 03:17 frekansında Zeynep'in kendi sesiyle yapılmış, gelecekteki bir felaketi duyuran bir yayın bulurlar. Tam gizli notu bulduklarında radyodaki ses değişip kesilir.",
-      "title": "Radyodaki Gizemli Ses Kimin? | 03:17 Mesajları Part 12",
-      "youtube_id": "9I5ItAtYm8g"
-    },
-    {
-      "n": 13,
-      "summary": "Arda ve Zeynep telsiz kulesindeki yayında Arda'nın kendi sesinden gelecek bir felaket uyarısını dinler. Gelecekten mesaj aldığı ihtimali güçlenirken telsizden gizemli bir kaset fırlatılır.",
-      "title": "Radyodan Kendi Sesim Yükseldi! | 03:17 Mesajları Part 13",
-      "youtube_id": "iWr0sBp4sh8"
-    },
-    {
-      "n": 14,
-      "summary": "03:17 mesajıyla ana şalteri indirmeleri istenen Arda ve Zeynep zamana karşı yarışır, ancak şalterin şehri kapatacak gizli frekansı aktif eden bir tuzak olduğunu anlarlar. Şaltere dokunulduğu an tüm şehrin elektriği kesilir.",
-      "title": "Şehir Kararıyor! | 03:17 Mesajları Part 14",
-      "youtube_id": "rq5iSVzNJzM"
-    },
-    {
-      "n": 15,
-      "summary": "Telsiz kulesinde Kaan aniden Arda'yı durdurur ve frekansı korumaya çalıştığını söyler; ancak tam o anda Arda'ya Kaan'ın kendi numarasından Kaan'ın aslında iki yıl önce öldüğünü yazan bir mesaj gelir.",
-      "title": "Kaan'ın Gizli Kimliği Açığa Çıktı! | 03:17 Mesajları Part 15",
-      "youtube_id": "Z6URt8AnJW8"
-    },
-    {
-      "n": 16,
-      "summary": "Kaan mesajların şehri tehdit eden bir yapay zeka deneyi olduğunu iddia eder. Ancak Kaan'ın sıfır nabız göstermesi ve deneyin asıl öznesinin Arda olduğunu söylemesi her şeyi değiştirir.",
-      "title": "Yapay Zeka Gerçeği Açıklandı! | 03:17 Mesajları Part 16",
-      "youtube_id": "ehxaeseLTCM"
-    },
-    {
-      "n": 17,
-      "summary": "03:17'den gelen yeni mesaj Kaan'ın yalan söylediğini ve okulun altındaki B-12 laboratuvarına inmeleri gerektiğini söyler. Arda ve Zeynep asansörde gizli bir düğme bularak yer altına inerler.",
-      "title": "Okulun Altındaki Gizli Kat B-12 | 03:17 Mesajları Part 17",
-      "youtube_id": "2V5TEpGpGy8"
-    },
-    {
-      "n": 18,
-      "summary": "Arda ve Zeynep okulun altındaki B-12 laboratuvarına girerek öğrencilerin izlendiği ekranları ve Arda'ya ait eski bir kaza dosyasını bulurlar; 03:17'den gelen mesaj Arda'nın aslında hiç uyanmadığını söyler.",
-      "title": "B-12 Laboratuvarındaki Korkunç Gerçek! | 03:17 Mesajları Part 18",
-      "youtube_id": "B6TvLjRsoek"
-    },
-    {
-      "n": 19,
-      "summary": "Arda ve Zeynep laboratuvarda Arda'nın on yıl sonraki fotoğraflarını ve deneyin 2014'te başladığını gösteren belgeleri bulur; her şeyin bir simülasyon olduğunu anlayan Arda, Zeynep'ten şüphelenmeye başlar.",
-      "title": "10 Yıllık Büyük Deney | 03:17 Mesajları Part 19",
-      "youtube_id": "_YTjfpJ-XRc"
-    },
-    {
-      "n": 20,
-      "summary": "Laboratuvardaki simülasyon verileri incelendiğinde mesajların gelecekten değil, paralel bir simülasyondaki Arda'dan geldiği anlaşılır. Arda, kendi dünyasının da sahte bir simülasyon olduğunu fark etmeye başlar.",
-      "title": "Paralel Simülasyon Şoku! | 03:17 Mesajları Part 20",
-      "youtube_id": "SI9zVatiwgs"
-    },
-    {
-      "n": 21,
-      "summary": "Diğer dünyadaki Arda'dan gelen mesajla dünyalarının silinmek üzere olduğu anlaşılır. Arda ve Zeynep ana sunucuyu sıfırlamak için kilitli bir kapının ardındaki sırla yüzleşir.",
-      "title": "Dünyanız Kapatılmak Üzere! | 03:17 Mesajları Part 21",
-      "youtube_id": "IhCUvsrF3Uc"
-    },
-    {
-      "n": 22,
-      "summary": "Arda ana sunucu kapısını açmak için çocukluk anısını hatırlamaya çalışırken, anılarının sahte olduğunu ve Zeynep'in 2014'teki varlığının silindiğini fark eder.",
-      "title": "Çocukluk Şifresi Ve Büyük Yalan | 03:17 Mesajları Part 22",
-      "youtube_id": "uJf0I_IVvbk"
-    },
-    {
-      "n": 23,
-      "summary": "Arda, Zeynep ve Kaan eski fotoğraflarda simülasyonu sonlandıran bir sembol bulurlar. Arda, aynı sembolün Kaan'ın bileğinde de olduğunu fark eder.",
-      "title": "Kaan'ın Kolundaki Gizemli İz! | 03:17 Mesajları Part 23",
-      "youtube_id": "1k4LERn4KzY"
-    },
-    {
-      "n": 24,
-      "summary": "Arda, Kaan'ın bileğindeki sembolün kendi 03:17 yazılı anahtarlığı ile aynı olduğunu fark eder. Zeynep anahtarlığın kodunu taradığında asıl sahibinin şok edici kimliği ortaya çıkar.",
-      "title": "03:17 Anahtarlığının Asıl Sahibi Kim? | 03:17 Mesajları Part 24",
-      "youtube_id": "3gCQbk-UTiY"
-    },
-    {
-      "n": 25,
-      "summary": "03:17 mesajı gizli anahtarlığın Kaan'ın boynundaki kolyede olduğunu söyler. Arda ve Zeynep kolyeyi almak isterken Kaan tam teslim edecekken duraksar.",
-      "title": "Kaan'ın Kolyeli Sırrı Çözüldü! | 03:17 Mesajları Part 25",
-      "youtube_id": "iCPekhM0HkQ"
-    },
-    {
-      "n": 26,
-      "summary": "Kaan kolyedeki çipi verdi ve sunucu şifresi çözüldü. Ancak sistem kırmızı alarma geçerken ana sunucu yöneticisinin Zeynep olduğu ortaya çıktı.",
-      "title": "Sunucu Şifresi Girildi, Zeynep'in Sırrı Çıktı! | 03:17 Mesajları Part 26",
-      "youtube_id": "qUmRwmnyB-I"
-    },
-    {
-      "n": 27,
-      "summary": "Sunucu odasının kapıları kilitlenir ve 03:17 dakikalık geri sayım başlar. Kaan'ın bulduğu gizli kapakta sıfırlama düğmesi yerine kendi simülasyon tüplerini görürler.",
-      "title": "Kapılar Kilitlendi, 03:17 Geri Sayımı Başladı! | 03:17 Mesajları Part 27",
-      "youtube_id": "3RGD_d2jlYU"
-    },
-    {
-      "n": 28,
-      "summary": "Zeynep kilitli sunucu kapısını hackler fakat telefon ekranında gelen mesaj Arda'nın içeri girdiğinde kimliğinin değişeceğini uyarır. Arda kapıdan adım attığı an hafızası silinmeye başlar.",
-      "title": "Zeynep Kapıyı Hackledi, Son Mesaj Geldi! | 03:17 Mesajları Part 28",
-      "youtube_id": "7E9MC1mSG28"
-    },
-    {
-      "n": 29,
-      "summary": "Arda arkadaşlarını korumak için sunucu odasına tek başına girip sıfırlama düğmesine basar. Ancak gelen son mesajla sıfırlananın dünya değil, kendi hafızası olduğunu anlar.",
-      "title": "Sıfırlama Düğmesine Bastım! | 03:17 Mesajları Part 29",
-      "youtube_id": "z9OUhxVsCjE"
-    },
-    {
-      "n": 30,
-      "summary": "Arda saat 03:16'da uyanıp her şeyin kabus olduğunu sanır ancak 03:17'de 'Seviye 1 bitti, Seviye 2 başlıyor' mesajı gelir. Arda simülasyondan hiç çıkamamıştır.",
-      "title": "03:17'de Gelen Son Mesaj! | 03:17 Mesajları Part 30 (FİNAL)",
-      "youtube_id": "mClCIjCFY7w"
+      "summary": "Arda sabah bomboş bir okula gelir; çaylar sıcak ve çantalar sıralardadır. Dolabından annesinin telefonu çalar ve ekranda 'Arkanı dönme' yazar, ardından hoparlörden kendi sesi onu 3. kata çağırır.",
+      "title": "Dolabımdan Annemin Telefonu Çaldı! | Okulda Kimse Yok Part 1",
+      "youtube_id": "THv9DY-lHuI"
     }
   ],
-  "playlist_id": "PLFQh6roCGyj8",
-  "last_publish_at": "2026-12-18T17:00:00+03:00"
+  "last_publish_at": "2026-12-19T17:00:00+03:00",
+  "playlist_id": "PLWO6My00u74I"
 }
