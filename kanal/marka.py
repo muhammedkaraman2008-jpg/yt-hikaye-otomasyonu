@@ -6,7 +6,13 @@ from src import cartoon as C
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 NAVY, NAVY2 = "#1b2150", "#232a5c"
-cast = json.load(open(os.path.join(OUT, "..", "state", "series.json"), encoding="utf-8"))["bible"]["characters"]
+# banner karakterleri ilk seriden (kanalın tanınan yüzleri); arşiv yoksa güncel seri
+_arc = os.path.join(OUT, "..", "state", "archive", "series_1.json")
+_src = _arc if os.path.exists(_arc) else os.path.join(OUT, "..", "state", "series.json")
+cast = json.load(open(_src, encoding="utf-8"))["bible"]["characters"]
+import yaml
+_hours = yaml.safe_load(open(os.path.join(OUT, "..", "config.yaml"), encoding="utf-8"))["youtube"]["publish_hours_tr"]
+SAATLER = " · ".join(f"{h:02d}:00" for h in _hours)
 A = cast[0]
 B = cast[1] if len(cast) > 1 else A
 Cc = cast[2] if len(cast) > 2 else A
@@ -47,7 +53,7 @@ def banner():
          f'<g transform="rotate(-2 {cx} 640)"><rect x="{cx - 690}" y="530" width="1380" height="230" rx="18" fill="{C.AMBER}"/>',
          C._text(cx, 715, "SIRADAKİ PART", 190, fill=C.EYE, font="Anton", weight="normal"), '</g>',
          f'<rect x="{cx - 560}" y="800" width="1120" height="86" rx="43" fill="{C.CORAL}"/>',
-         C._text(cx, 862, "Her gün 3 part • 12:00 · 16:00 · 20:00", 54, fill="#ffffff"),
+         C._text(cx, 862, f"Her gün {len(_hours)} part • {SAATLER}", 54, fill="#ffffff"),
          C._text(cx, 960, "Part part gizem ve gerilim hikâyeleri", 46, fill="#fff6dc", weight="normal")]
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">{"".join(s)}</svg>'
     cairosvg.svg2png(bytestring=svg.encode(), write_to=f"{OUT}/banner.png", output_width=W, output_height=H)
