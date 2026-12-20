@@ -61,6 +61,42 @@ def _box_text(lines, y0, size, fg, bg, tilt, line_h=None):
     return "".join(out)
 
 
+# yeni çizim (v3) mekânları
+_PLACES_V3 = [
+    (("merdiven", "kat", "çatı"), "stairs"),
+    (("kütüphane", "kitap"), "library"),
+    (("kantin", "çay", "yemek"), "canteen"),
+    (("müdür", "oda", "hademe", "anahtar"), "office"),
+    (("sınıf", "sıra", "tahta", "ders", "çanta", "çekmece", "fotoğraf"), "classroom"),
+]
+
+
+def _place_v3(text):
+    low = text.replace("İ", "i").lower()
+    for keys, setting in _PLACES_V3:
+        if any(k in low for k in keys):
+            return setting
+    return "corridor"
+
+
+def _v3_scene(cast, who, head):
+    """Yeni sezon çizimi: sets mekânı + rig karakterleri (videodakiyle aynı görünüş)."""
+    from . import anim, cartoon2, rig
+    st = _place_v3(head)
+    bg = anim._set({"setting": st, "lights": "normal", "night": True}, 0.4)
+    rim = anim.RIMS.get(st, "#7fd8ff")
+    if len(who) == 1:
+        places = [(540, 2250, 1.5, "shocked", True)]
+    else:
+        places = [(310, 1990, 1.1, "shocked", True), (790, 2010, 1.05, "suspicious", False)]
+    figs = []
+    for k, ((x, y, sc, emo, phone), nm) in enumerate(zip(places, who)):
+        pose = rig.phone_look(0.3, emotion=emo) if phone else rig.idle(1.1, emotion=emo, turn=-0.3, look=-0.4)
+        pose.update(x=x, y=y, sc=sc, face=-1 if (k and not phone) else 1)
+        figs.append(rig.figure(cast[nm], pose, uid=f"th{k}", rim=rim))
+    return bg + cartoon2.atmosphere(True, "tha") + "".join(figs)
+
+
 def make(bible, n, title, out_png):
     """bible: seri kurgusu (karakterler), n: part numarası, title: YouTube başlığı. PNG yolunu döner."""
     cartoon.ensure_fonts()
@@ -74,7 +110,8 @@ def make(bible, n, title, out_png):
         who = [lead] + who
     who = who[:2]
 
-    s = [_inner(cartoon.background(_place(head.lower()), night=True))]
+    v3 = bible.get("art") == "v3"
+    s = [_v3_scene(cast, who, head) if v3 else _inner(cartoon.background(_place(head.lower()), night=True))]
     # karakterlerin üstüne/altına okunurluk için koyu geçiş
     s.append('<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">'
              '<stop offset="0" stop-color="#0b0a1a" stop-opacity="0.85"/>'
@@ -89,7 +126,7 @@ def make(bible, n, title, out_png):
         places = [(540, 2350, 1.7, "shocked", "phone")]
     else:
         places = [(330, 2280, 1.35, "shocked", "phone"), (790, 2320, 1.3, "suspicious", "stand")]
-    for k, ((x, y, sc, emo, pose), nm) in enumerate(zip(places, who)):
+    for k, ((x, y, sc, emo, pose), nm) in enumerate(zip(places, who) if not v3 else []):
         s.append(cartoon._figure(cast[nm], {"emotion": emo, "pose": pose}, False, x, y, sc,
                                  f"thumb{k}", close=True, night=True))
     s.append(f'<rect width="{W}" height="{H}" fill="url(#tg)"/>')
