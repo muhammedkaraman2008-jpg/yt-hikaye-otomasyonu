@@ -60,6 +60,9 @@ def produce(cfg, upload):
             # Yeni seri yeni formatla başlayacak: format hazırlanana kadar eski formatla seri açma
             raise SystemExit("Seri bitti. Yeni seri otomatik BAŞLATILMADI (config: auto_new_series: false). "
                              "Yeni format hazır olunca açılacak.")
+        if not story.next_season(cfg, state["bible"]["series_title"]):
+            # Hazır sezon dosyası yoksa eski formatla rastgele seri açılmasın: yeni sezon hazırlanana kadar dur
+            raise SystemExit("Seri bitti. Hazır yeni sezon yok (config: next_season); yeni seri BAŞLATILMADI.")
         print("Seri bitti, yeni seri başlatılıyor.")
         os.makedirs("state/archive", exist_ok=True)
         prev = state
