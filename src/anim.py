@@ -25,7 +25,7 @@ FPS = 15
 SETTINGS = ["corridor", "classroom", "office", "library", "canteen", "stairs"]
 SHOTS = ["wide", "medium", "close", "object"]
 OBJECTS = ["none", "phone", "locker", "speaker", "tea", "note", "photo", "calendar", "door", "key", "clock"]
-ACTIONS = ["idle", "talk", "walk_in", "walk_toward", "phone", "flinch", "look_back", "run"]
+ACTIONS = ["idle", "talk", "point", "walk_in", "walk_toward", "phone", "flinch", "look_back", "run"]
 LIGHTS = ["normal", "flicker", "dark"]
 EFFECTS = ["none", "shake", "flash_red", "flash_white"]
 EMOTIONS = ["neutral", "happy", "sad", "worried", "scared", "shocked", "angry", "suspicious", "thinking"]
@@ -147,6 +147,12 @@ def _pose(ch, slot, n, u, D, T, stage):
         p = rig.idle(Tk, emotion=emo, face=face)
         p = rig.look_turn(p, T, t0 + D * 0.4, -0.6 * face, dur=0.7, frm=toward)
         p = rig.emote(p, T, t0 + D * 0.4, "worried", emo if emo != "neutral" else "scared", 0.25)
+    elif act == "point":                               # bir şeyi/birini gösterir: kol kalkar, biraz aşar, oturur
+        p = rig.idle(Tk, emotion=emo, face=face)
+        a = rig._back((u - 0.25) / 0.35, 1.4)
+        p.update(rsh=rig.lerp(p["rsh"], 96, a), rel=rig.lerp(p["rel"], 6, a), lean=p.get("lean", 0) + 3 * a,
+                 turn=toward or 0.25 * face, look=(toward or 0.25 * face) * 1.3)
+        p = rig.emote(p, T, t0 + 0.2, "neutral", emo, 0.3, pop=emo in ("shocked", "scared"))
     else:                                              # idle / talk
         p = rig.idle(Tk, emotion=emo, face=face)
         p.update(turn=toward, look=toward * 1.2)
@@ -235,6 +241,7 @@ def scene_body(i, sc, u, D, T):
     night = bool(sc.get("night")) or sc.get("lights") == "dark"
     k = u / D
     over = ""
+    cut_u = None
     if obj_shot:
         body = _object(sc, u, D, T)
         zoom, cx, cy = rig.lerp(1.0, 1.14, rig._ease(k)), 540, 960
@@ -247,19 +254,38 @@ def scene_body(i, sc, u, D, T):
             body += (sets.figure_shadow(540, 905, 0.5, glow) if st == "corridor"
                      else sets.figure_shadow(860, stage[0] - 260, 0.9, glow))
             over += f'<rect width="1080" height="1920" fill="#ff1e3c" opacity="{0.12 * glow:.2f}"/>'
-        figs, focus = [], None
+        figs, focus, others = [], None, []
         spk = sc.get("speaker", "")
+        anyone = any(c["name"] == spk for c in chars)
         for slot, ch in enumerate(chars):
             p, x, y, s = _pose(ch, slot, len(chars), u, D, T, stage)
             c = cast[ch["name"]]
-            speaking = ch["name"] == spk or (spk in ("", None) and slot == 0 and ch["name"] == G["narrator"])
+            speaking = ch["name"] == spk or (not anyone and slot == 0 and ch["name"] == G["narrator"])
+            if not speaking and anyone and ch.get("action") in ("idle", "talk", None):   # dinleyen: başını sallar
+                p["head"] = p.get("head", 0) + 3.5 * max(0.0, math.sin(T * 3.1 + slot)) ** 3
             figs.append((y, _figure(c, p, x, y, s, speaking, T, f"c{slot}", RIMS[st])))
             if focus is None or speaking:
+                if focus is not None:
+                    others.append(focus)
                 focus = (x, y, s, p.get("face", 1))
+            else:
+                others.append((x, y, s, p.get("face", 1)))
         if figs:
             body += FG + "".join(f for _, f in sorted(figs, key=lambda a: a[0]))
-        x, y, s, face = focus or (540, stage[0], stage[1], 1)
         two = len(chars) == 2
+        # sahne içi kesmeler: ~2 sn'de bir çekim değişir (geniş → yakın → orta); iki kişide karşılıklı yakın planlar
+        Dc = D * 0.55 if (has_obj and i > 0) else D
+        nseg = 1 if (i == 0 or Dc < 2.6 or not chars) else (2 if Dc < 5 else 3)
+        seg = min(nseg - 1, int(u / (Dc / nseg)))
+        if nseg > 1:
+            cyc = {"wide": ["wide", "close", "medium"], "medium": ["medium", "close", "close" if two else "wide"],
+                   "close": ["close", "medium", "close"]}[shot]
+            shot = cyc[seg]
+            k = min(1.0, (u - seg * Dc / nseg) / (Dc / nseg))
+            if two and seg == 2 and others:
+                focus = others[0]                     # karşı çekim: dinleyenin tepkisi
+        x, y, s, face = focus or (540, stage[0], stage[1], 1)
+        cut_u = u - seg * Dc / nseg if nseg > 1 and seg > 0 else None
         if shot == "close" and chars:
             zoom = 1.8 / s * rig.lerp(1.0, 1.08, rig._ease(k))
             cx, cy = x + 40 * s * face, y - 770 * s
@@ -272,6 +298,10 @@ def scene_body(i, sc, u, D, T):
         if sc.get("shadow"):
             tint = (0.95, 0.72, 0.86)
         gloss = stage[2]
+    if i > 0:                                        # geçiş: yeni çekim hafif büyük açılıp yerine oturur
+        zoom *= 1 + 0.18 * (1 - rig._ease(ue / 0.25)) ** 2
+        if cut_u is not None and not obj_shot:
+            zoom *= 1 + 0.08 * (1 - rig._ease(cut_u / 0.2)) ** 2
     shake = 0.0
     eff = sc.get("effect", "none")
     if eff in ("shake", "flash_red", "flash_white"):

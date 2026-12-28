@@ -89,7 +89,7 @@ def _v3_schema(names):
             "characters": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
                 "name": _enum(names),
                 "emotion": _enum(anim.EMOTIONS),
-                "action": _enum(anim.ACTIONS, "idle: durur; talk: konuşur (el hareketi); walk_in: yandan girip durur; "
+                "action": _enum(anim.ACTIONS, "idle: durur; talk: konuşur (el hareketi); point: bir şeyi/birini gösterir; walk_in: yandan girip durur; "
                                               "walk_toward: kameraya yürür; phone: telefona bakar; flinch: irkilir; "
                                               "look_back: omzunun üstünden arkaya bakar; run: koşarak geçer")},
                 "required": ["name", "emotion", "action"]}},
