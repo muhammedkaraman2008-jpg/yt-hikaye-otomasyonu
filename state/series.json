@@ -1,265 +1,93 @@
 {
   "bible": {
-    "series_title": "Okulda Kimse Yok",
-    "logline": "Arda bir sabah okula gelir ve 1200 öğrencili okulda kimse yoktur; çaylar hâlâ sıcak, çantalar sıralarda. Hoparlörden kendi sesi onu 3. kata çağırır. Okul her gece 03:17'de baştan başlayan bir döngüye hapsolmuştur ve çıkış yolunu bilen tek kişi, yarının Arda'sıdır.",
+    "series_title": "Kayıp Sınıf 9-C",
+    "logline": "Kerem'in okulunda 9-A'dan 9-B'ye kadar sınıf var; ama bir sabah koridorun sonunda kimsenin hatırlamadığı bir kapı belirir: 9-C. Her gün bir öğrenci oraya 'nakledilir' ve ertesi gün herkes onun hiç var olmadığını sanır. Kerem'den başka hatırlayan yoktur, ve listedeki bir sonraki isim onunkidir.",
     "art": "v3",
-    "part_seconds": 46,
-    "scenes_per_part": 8,
+    "part_seconds": 42,
+    "scenes_per_part": 7,
     "total_parts": 30,
     "characters": [
       {
-        "name": "Arda",
-        "role": "Boş okulda uyanan, hikâyeyi anlatan 15 yaşındaki lise öğrencisi",
+        "name": "Kerem",
+        "role": "Kaybolan öğrencileri hatırlayan tek kişi, hikâyeyi anlatan 15 yaşındaki 9-B öğrencisi",
         "skin": "light",
-        "hair_style": "bowl",
-        "hair_color": "black",
-        "top_color": "navy",
-        "accessory": "none",
-        "iris": "#6b4a2e"
-      },
-      {
-        "name": "Defne",
-        "role": "Okulda saklanan, 2009'dan beri döngüde kalmış ama hiç yaşlanmamış gizemli kız",
-        "skin": "medium",
-        "hair_style": "long",
-        "hair_color": "red",
-        "top_color": "green",
-        "accessory": "none",
-        "iris": "#3f8a5c"
-      },
-      {
-        "name": "Rıza Amca",
-        "role": "Okulun yaşlı hademesi; döngünün kurallarını bilen ama hep yarım konuşan tek yetişkin",
-        "skin": "tan",
-        "hair_style": "bald",
+        "hair_style": "spiky",
         "hair_color": "brown",
-        "top_color": "yellow",
-        "accessory": "mustache",
+        "top_color": "red",
+        "accessory": "none",
         "iris": "#5a3a22"
+      },
+      {
+        "name": "Selin",
+        "role": "Kerem'in sıra arkadaşı; şüpheci, hızlı düşünen, not defterine her şeyi yazan kız",
+        "skin": "medium",
+        "hair_style": "curly",
+        "hair_color": "black",
+        "top_color": "purple",
+        "accessory": "none",
+        "iris": "#2f5f8a"
+      },
+      {
+        "name": "Vedat Hoca",
+        "role": "Okulun en eski tarih öğretmeni; 9-C'yi hatırlıyor gibi davranan ama gerçeği saklayan adam",
+        "skin": "tan",
+        "hair_style": "bowl",
+        "hair_color": "gray",
+        "top_color": "white",
+        "accessory": "glasses",
+        "iris": "#4a3a2a"
       }
     ],
     "rules": [
-      "Okul her gece 03:17'de sıfırlanır; çaylar yine sıcak, çantalar yine yerinde olur.",
-      "Hoparlördeki ses Arda'nın bir sonraki günkü (yarınki) halidir; her gün bir adım ilerideki ipucunu verir.",
-      "3. kat kilitlidir; anahtar her gün başka bir yerde saklıdır.",
-      "Okuldan çıkış kapısı ancak 'kimse yokken' yani döngüdeki herkes aynı anda dışarı adım atınca açılır."
+      "9-C'nin kapısı sadece Kerem'e görünür; başkaları orada boş duvar görür.",
+      "Her sabah yoklama listesinden bir isim silinir; o öğrenci 9-C'ye 'nakledilmiştir' ve herkes onu unutur.",
+      "Kaybolan öğrenciden geriye her seferinde tek bir eşya kalır (kalem, rozet, defter) ve bu eşyalar ipucu verir.",
+      "9-C'nin içinde saat hep 08:40'ta, yani ilk dersin başlangıcında durur.",
+      "Unutulan biri, ancak ismi yüksek sesle ve tam olarak söylenirse hatırlanabilir.",
+      "Aile dostu: kan/şiddet yok; gerilim, gizem ve dostluk var."
     ],
     "arc": [
-      "Arda sabah okula gelir, okul bomboş; çaylar sıcak, çantalar sıralarda. Annesinin telefonu kendi dolabından çalar, ekranda 'Arkanı dönme' yazar. Zil çalar, hoparlörden KENDİ sesi: 'Arda, 3. kata gel.'",
-      "Arda merdivenlere koşar; 3. kat demir kapıyla kilitli. Kapının arkasından biri tıklatır ve fısıldar: 'Anahtar müdürün odasında.'",
-      "Müdürün odasında masa takvimi 18 Aralık 2009'da kalmış. Çekmecede Arda'nın bugünkü fotoğrafı var, arkasında 'Bugün 1. gün' yazıyor.",
-      "Kütüphanede bir kız kitap okurken bulunur: Defne. 'Sen de mi geldin? Ben 2009'dan beri buradayım' der ve kaçar.",
-      "Arda Defne'yi spor salonuna kadar takip eder; Defne tribünlerin altında 'GÜN 5.847' yazan çentikler gösterir.",
-      "Kantinde tost makinesi kendi kendine çalışır; tostun üstüne ketçapla '03:17' yazılmıştır. Defne: 'O saatte her şey sıfırlanıyor.'",
-      "Arda ve Defne saat 03:17'ye kadar uyanık kalmayı dener; saat gelince ışıklar söner ve Arda sırasında uyanır, yine sabah.",
-      "Arda döngüyü anlar ama bu sefer tahtada kendi el yazısıyla 'DEFNE'YE GÜVENME' yazdığını görür.",
-      "Defne'nin dolabında 2009 tarihli bir gazete: 'Okulda kaybolan öğrenci bulunamadı'; fotoğraftaki öğrenci Arda'ya benziyor.",
-      "BÜYÜK TERS KÖŞE: Hoparlör odasına giren Arda mikrofonun başında kendini bulur, yarınki halini. Yarının Arda'sı: 'Ben senim. 3. kata gitme.' der ve kaybolur.",
-      "Arda ilk kez hademe Rıza Amca'yla karşılaşır; Rıza Amca onu görünce çayını düşürür: 'Sen yine mi geldin evlat?'",
-      "Rıza Amca'nın kulübesinde yüzlerce anahtar asılı; her birinin üstünde bir tarih var, en yenisi bugünün tarihi.",
-      "Rıza Amca kuralları yarım anlatır: 'Bu okulda kimse yokken kapı açılır.' Defne bu cümleyi duyunca bembeyaz olur.",
-      "Kimya laboratuvarında dolaplarda 'Arda – Gün 1', 'Arda – Gün 2' etiketli şişeler var; içlerinde ses kayıtları.",
-      "Arda kayıtları dinler: her birinde kendi sesi farklı bir ipucu veriyor; son kayıt yarıda kesiliyor: 'Defne aslında...'",
-      "Defne itiraf eder: 2009'da arkadaşını okulda bırakıp çıkmaya çalışmış, kapı kapanmış. O arkadaşın adı da Arda'ymış.",
-      "Okulun bodrumunda ikinci bir zil sistemi bulunur; zil saat 03:17'ye ayarlı, kablo 3. kata çıkıyor.",
-      "Arda kabloyu keser; zil çalmaz ama koridordaki tüm saatler 03:17'de durur ve okul titremeye başlar.",
-      "Rıza Amca öfkelenir: 'Zili sustursan okul seni bırakmaz, seni yutar!' ve 3. katın anahtarını havalandırmaya atar.",
-      "BÜYÜK TERS KÖŞE: Havalandırmadan geçen Arda 3. kata çıkar; koridor 1200 öğrenciyle dolu ama hepsi donmuş, hepsi kapıya bakıyor.",
-      "Donmuş öğrencilerin arasında Arda kendi sınıf arkadaşlarını görür; tahtada 'KİMSE YOKKEN' yazısının altında 1200 çentik var.",
-      "Defne anlar: okuldaki herkes burada, 'kimse yok' çünkü herkes 3. katta donmuş. Kapının açılması için herkesin uyanması lazım.",
-      "Hoparlörden yarının Arda'sı son kez konuşur: 'Herkesi aynı anda uyandırmanın tek yolu: zil, ama gerçek saatte.'",
-      "Arda ve Defne okulun gerçek saatini bulmak için Rıza Amca'nın cep saatini çalar; saat 2009'dan beri hiç durmamış.",
-      "Rıza Amca yakalar ve gerçeği anlatır: 2009'da zili 03:17'ye ayarlayan kendisidir, kaybolan torununu geri getirmek için.",
-      "Rıza Amca'nın torunu Defne'dir. Defne dedesinin yüzüne ilk kez dikkatle bakar ve onu tanır.",
-      "Rıza Amca yardım etmeyi kabul eder; üçü zili gerçek saate kurar ama zil için okulda birinin geride kalması gerekir.",
-      "Rıza Amca geride kalmaya karar verir; Arda ve Defne'ye çay koyar: 'Bu sefer soğumadan için.'",
-      "Zil gerçek saatte çalar, 1200 öğrenci aynı anda uyanır ve kapıya koşar; Arda dışarı adım atarken arkasında Rıza Amca'nın el salladığını görür.",
-      "FİNAL: Arda kendi yatağında uyanır, tarih 18 Aralık, telefon 03:17'de titrer; mesaj kendi numarasından: 'Defne bugün sınıfa yeni geliyor. Ona çay ısmarla.' Okulda yeni öğrenci Defne'dir ve Arda'yı tanır."
+      "Kerem sabah koridorda kimsenin görmediği yeni bir kapı fark eder: 9-C. Yoklamada en yakın arkadaşı Emre'nin adı okunmaz; sınıf 'Emre kim?' der. Emre'nin sırasında sadece kırık bir kalem kalmıştır.",
+      "Kerem kırık kalemle 9-C kapısına gider; kapı kilitlidir ama camdan içeride, saat 08:40'ta durmuş boş bir sınıf görünür. Tahtada Emre'nin el yazısı: 'Sıradaki sensin.'",
+      "Kerem sıra arkadaşı Selin'e anlatır; Selin inanmaz ama defterine bakar: dünkü sayfada Emre'nin adı vardır, kendisi hiç yazdığını hatırlamaz.",
+      "Selin ve Kerem okul arşivine (kütüphane) gider; eski yıllıklarda her yıl bir sınıf fotoğrafı eksiktir. Eksik fotoğrafların hepsinin altında '9-C' yazar.",
+      "Ertesi sabah yoklamada bir isim daha yok: kantinci Rıfat Abi'nin oğlu Can. Kantinde kasanın yanında Can'ın okul rozeti kalmıştır. Rozetin arkasında bir tarih: 1994.",
+      "Kerem rozeti tarih öğretmeni Vedat Hoca'ya gösterir; Hoca rengi atar, 'Bunu nerede buldun?' der ve rozeti cebine koyup gider.",
+      "Kerem ve Selin, Vedat Hoca'yı takip eder; Hoca merdivenlerde boş duvara bakıp fısıldar: 'Daha değil, daha erken.' Duvar Kerem'e kapı gibi görünür.",
+      "Selin bir deney önerir: Emre'nin tam adını yüksek sesle söylemek. Kerem bağırır: 'Emre Yalçın!' Koridordaki ışıklar titrer, bir an sınıftakiler 'Emre... sahi Emre nerede?' der, sonra yine unuturlar.",
+      "Kerem'in telefonuna 08:40'ta bilinmeyen numaradan mesaj gelir: 'Adımı söyledin. Bir dahakine daha uzun söyle.' Gönderen: Emre.",
+      "TERS KÖŞE: Kerem yoklama listesinin aslını müdür odasında bulur; listenin en altında silinmeyi bekleyen isim kurşun kalemle yazılmış: SELİN. Ve yazı Kerem'in kendi el yazısıdır.",
+      "Kerem kendi yazısını hatırlamaz; Selin ondan şüphelenmeye başlar. İkisi arasındaki güven sarsılır, Selin defterine 'Kerem'e güvenme' yazar.",
+      "Kerem Vedat Hoca'yla yüzleşir; Hoca 1994'te kendisinin de 9-C'ye nakledilmiş bir öğrenci olduğunu, geri dönen TEK kişi olduğunu itiraf eder.",
+      "Vedat Hoca kuralı açıklar: 9-C'den biri çıkarsa, yerine biri girmek zorundadır. Kendisi çıktığında yerine kimin girdiğini hiç öğrenememiştir.",
+      "Selin gece okulda kalır ve 9-C kapısını görmeye başlar; artık o da listededir. Kapının altından ışık sızar ve içeriden tebeşir sesi gelir.",
+      "Kerem ve Selin 9-C kapısını anahtar deliğinden izler: içeride kaybolan bütün öğrenciler sıralarda oturur, gözleri tahtada, saat 08:40. Emre başını çevirip deliğe bakar.",
+      "Emre kâğıda yazıp kapının altından iter: 'Burada ders bitmiyor. Öğretmen siz gelince başlayacak.' Kâğıdın arkasında bir isim: Vedat.",
+      "Kerem anlar: tahtadaki öğretmen masası boştur ve masanın üstünde 1994 tarihli bir isimlik durur: 'Öğretmen: Vedat Bey'. 9-C, Vedat Hoca'yı bekliyordur.",
+      "Vedat Hoca kaçmaya karar verir ve okuldan ayrılmak ister, ama çıkış kapısı ona da artık boş duvar görünür. Okul onu bırakmaz.",
+      "Selin defterindeki listeleri birleştirir: kaybolan her öğrencinin ismi, bir önceki günün tahtasında yazan bir kelimeyle aynı harfle başlamaktadır. Yarın tahtada 'K' yazıyor.",
+      "BÜYÜK TERS KÖŞE: Kerem kendi eski fotoğraflarına bakar; 9. sınıf fotoğrafında yanında bir çocuk vardır, yüzü silik. Annesi 'Senin ikiz kardeşin yoktu ki' der. Fotoğrafın arkasında: 'Kerem ve Kaan, 9-C.'",
+      "Kerem'in hatırlamadığı ikiz kardeşi Kaan yıllar önce 9-C'ye alınmıştır; Kerem'in herkesi hatırlayabilmesinin sebebi, Kaan'ın içeriden ona 'hatırlatması'dır.",
+      "Kaan'ın sesi okul hoparlöründen gelir: 'Kapı yarın 08:40'ta bir kez tam açılacak. Herkesi çıkarabiliriz ama biri içeride kalmalı.'",
+      "Selin, Kerem ve Vedat Hoca plan yapar: kaybolan herkesin tam adını aynı anda söylemek. Selin bütün isimleri bulmak için arşive, Kerem eşyaları toplamaya gider.",
+      "Eşyaların biri eksiktir: Kaan'ın eşyası. Kerem onu kendi çantasının gizli gözünde bulur: kırık kalemin diğer yarısı. Emre'nin kalemi aslında Kaan'ındır.",
+      "Gece okul sıfırlanırken Selin'in adı listeden silinmeye başlar; harfleri tek tek kaybolur. Kerem onun adını bütün gece yüksek sesle tekrarlar.",
+      "Sabah 08:39. Kapı aralanır, içeriden tebeşir sesi kesilir. Vedat Hoca kravatını düzeltir ve 'Bu sefer ben gireceğim' der.",
+      "Kerem kırık kalemin iki yarısını birleştirir; kapı tamamen açılır. Herkes aynı anda bütün isimleri söyler; sınıftakiler ayağa kalkar.",
+      "Öğrenciler tek tek koridora çıkar, dışarıdakiler onları hatırlamaya başlar. Ama Kaan kapının eşiğinde durur: dışarı çıkmak için birinin içeri girmesi gerekir.",
+      "Vedat Hoca 30 yıl önce kaçtığı dersi vermek için içeri girer; tahtaya son kez yazar: 'Ders bitti.' Saat 08:40'tan 08:41'e geçer ve 9-C'nin kapısı duvara dönüşür.",
+      "FİNAL: Ertesi gün yoklamada herkes vardır, Kaan da Kerem'in yanındadır. Ama Kerem koridorun sonunda yeni bir kapı fark eder: 9-D. Ve kapının camında kendi yüzü ona el sallamaktadır."
     ]
   },
-  "next_part": 31,
+  "next_part": 2,
   "parts": [
     {
       "n": 1,
-      "summary": "Arda sabah bomboş bir okula gelir; çaylar sıcak ve çantalar sıralardadır. Dolabından annesinin telefonu çalar ve ekranda 'Arkanı dönme' yazar, ardından hoparlörden kendi sesi onu 3. kata çağırır.",
-      "title": "Dolabımdan Annemin Telefonu Çaldı! | Okulda Kimse Yok Part 1",
-      "youtube_id": "THv9DY-lHuI"
-    },
-    {
-      "n": 2,
-      "summary": "Arda 3. kata çıkar fakat kapı kilitlidir. Kapının arkasından gelen fısıltı anahtarın müdürün odasında olduğunu söyler, ancak hademe Rıza Amca o odaya girmemesi konusunda uyarır.",
-      "title": "Demir Kapıdaki Fısıltı | Okulda Kimse Yok Part 2",
-      "youtube_id": "7HArGdLONcg"
-    },
-    {
-      "n": 3,
-      "summary": "Arda müdürün odasında 2009 tarihli bir takvim ve kendi bugünkü fotoğrafını bulur. Fotoğrafın arkasında 'Bugün 1. gün' yazmaktadır ve Defne arkasında belirir.",
-      "title": "Çekmeceden Kendi Fotoğrafım Çıktı! | Okulda Kimse Yok Part 3",
-      "youtube_id": "lcGnxR8-Qh8"
-    },
-    {
-      "n": 4,
-      "summary": "Arda kütüphanede 2009'dan beri yaşlanmadan kalan Defne ile karşılaşır. Defne kaçarken 3. kat anahtarını düşürür ancak hoparlördeki ses anahtarı almaması konusunda uyarır.",
-      "title": "2009'dan Beri Yaşlanmayan Kız! | Okulda Kimse Yok Part 4",
-      "youtube_id": "R0t0RNprpX0"
-    },
-    {
-      "n": 5,
-      "summary": "Arda, Defne'nin 16 yıldır okulda olduğunu kanıtlayan çentikleri bulur, ancak hoparlördeki kendi sesi onu Defne'nin elindeki bıçak konusunda uyarır.",
-      "title": "16 Yıl Aynı Günde Kalmak! | Okulda Kimse Yok Part 5",
-      "youtube_id": "w6hKNRLGP-E"
-    },
-    {
-      "n": 6,
-      "summary": "Arda kantinde kendi kendine çalışan tost makinesinde ketçapla yazılmış 03:17 saatini bulur. Defne bu saatte okulun sıfırlandığını söyler. Hoparlördeki ses onları tavan arasına yönlendirir ancak tavan arası kapısında Rıza Amca'nın kanlı el izi vardır.",
-      "title": "Tost Makinesindeki 03:17 Yazısı! | Okulda Kimse Yok Part 6",
-      "youtube_id": "9KyufwZiDbs"
-    },
-    {
-      "n": 7,
-      "summary": "Arda ve Defne gece 03:17 sıfırlanmasını beklerler. Işıklar karardıktan sonra Arda sabah kendi sırasında uyanır. Masada kanla bir not bulur ve hoparlördeki kendi sesi notu Defne'nin yazdığını söyler.",
-      "title": "Masada Kanlı Not Buldum! | Okulda Kimse Yok Part 7",
-      "youtube_id": "24ckQvkFvHA"
-    },
-    {
-      "n": 8,
-      "summary": "Arda tahtada kendi el yazısıyla 'DEFNE'YE GÜVENME' yazdığını görür. Hoparlördeki sesi dinleyip cebindeki 2009 takvim yaprağını çıkarır ve üzerinde kendi imzası ile Rıza Amca'nın adını bulur.",
-      "title": "Tahtada Kendi El Yazımı Buldum! | Okulda Kimse Yok Part 8",
-      "youtube_id": "TIYhpFwXes0"
-    },
-    {
-      "n": 9,
-      "summary": "Arda, Defne'nin dolabında kendisinin 2009'da kaybolduğuna dair gazete haberi bulur. Hoparlördeki sesi Defne'nin onu kilitlediğini söyler.",
-      "title": "2009 Gazetesinde Kendi Resmimi Buldum! | Okulda Kimse Yok Part 9",
-      "youtube_id": "NB3rEMCxOZs"
-    },
-    {
-      "n": 10,
-      "summary": "Arda hoparlör odasına girdiğinde mikrofonun başında kendisinin yarınki haliyle karşılaşır. Gelecekteki Arda onu 3. kata çıkmaması konusunda uyarır ve 03:17'deki sıfırlanmayla birlikte ortadan kaybolur.",
-      "title": "Mikrofonun Başındaki Ben! | Okulda Kimse Yok Part 10",
-      "youtube_id": "pZAMuJ_RWjI"
-    },
-    {
-      "n": 11,
-      "summary": "Arda döngü sıfırlandıktan sonra hademe Rıza Amca ile karşılaşır. Rıza Amca onu tanıdığını belli eder ve Defne konusunda uyararak birinin hatırladığını söyler.",
-      "title": "Hademe Çayını Düşürdü: Beni Tanıyor! | Okulda Kimse Yok Part 11",
-      "youtube_id": "3Jzj1yBxkpo"
-    },
-    {
-      "n": 12,
-      "summary": "Arda, Rıza Amca'nın kulübesinde okulun her gününe ait bir anahtarın asılı olduğunu keşfeder. Koleksiyonun sonunda 2009 yılına ait ve üzerinde kendi adı yazan bir anahtar bularak şok olur.",
-      "title": "2009 Yazılı Kendi Anahtarımı Buldum! | Okulda Kimse Yok Part 12",
-      "youtube_id": "hMhGFm4QTFE"
-    },
-    {
-      "n": 13,
-      "summary": "Arda hademe odasında kendi adının yazılı olduğu 2009 tarihli bir anahtar bulur. Rıza Amca, okuldan çıkışın tek yolunun içeride 'kimse' kalmaması olduğunu açıklar, bu da Arda'yı dehşete düşürür.",
-      "title": "2009'dan Kalan Kanlı Anahtar! | Okulda Kimse Yok Part 13",
-      "youtube_id": "KQj79_A0CT4"
-    },
-    {
-      "n": 14,
-      "summary": "Arda kimya laboratuvarındaki şişelerde kendi adıyla etiketlenmiş ses kayıtları bulur. Gün 437 etiketli şişeyle aslında yüzlerce gündür aynı döngüde hapsolduğunu fark eder.",
-      "title": "Laboratuvardaki Ses Kaydı Şoku! | Okulda Kimse Yok Part 14",
-      "youtube_id": "rDA66b_4KDE"
-    },
-    {
-      "n": 15,
-      "summary": "Arda laboratuvarda kendi sesinden yüzlerce kayıt bulur. Kayıtlarda Rıza Amca'ya güvenmemesi gerektiği söylenir ve Defne hakkındaki son kayıt şok edici bir gerçekle kesilir.",
-      "title": "437 Günlük Ses Kaydı Ortaya Çıktı! | Okulda Kimse Yok Part 15",
-      "youtube_id": "tAnruCOopDs"
-    },
-    {
-      "n": 16,
-      "summary": "Defne, 2009 gecesi arkadaşını okulda kilitli bırakıp kaçmaya çalıştığını itiraf eder. Çıkardığı eski fotoğrafta geride kalan o arkadaşının adının da Arda olduğu ortaya çıkar.",
-      "title": "Defne 2009 İtirafını Yaptı! | Okulda Kimse Yok Part 16",
-      "youtube_id": "iVv0G9mmzvk"
-    },
-    {
-      "n": 17,
-      "summary": "Arda okulun bodrumunda 03:17 sıfırlanmasına ayarlı ikinci bir zil sistemi bulur. Sistemden çıkan kablonun kilitli 3. kata çıktığını fark eder.",
-      "title": "Bodrumda Bulduğum 03:17 Düzeneği | Okulda Kimse Yok Part 17",
-      "youtube_id": "Dj5pUUlsYEs"
-    },
-    {
-      "n": 18,
-      "summary": "Arda bodrumdaki zil kablosunu keser. 03:17 zili çalmaz ama saatler 03:17'de durur ve okul şiddetle titremeye başlar. Rıza Amca sıfırlanma engellendiği için okulun çökeceğini söylerken gölgeler ortaya çıkar ve Arda ile Defne 3. kata kaçar.",
-      "title": "Kabloyu Kestim, Saatler 03:17'de Durdu! | Okulda Kimse Yok Part 18",
-      "youtube_id": "Xdx0KdO4OLc"
-    },
-    {
-      "n": 19,
-      "summary": "Rıza Amca 3. katın anahtarını havalandırma boşluğuna atar. Defne boruların hoparlör odasına çıktığını söyler, Arda boruya elini uzattığında içeriden soğuk bir el onu tutar.",
-      "title": "Hademe Anahtarı Havalandırmaya Attı! | Okulda Kimse Yok Part 19",
-      "youtube_id": "KOJKWplSocE"
-    },
-    {
-      "n": 20,
-      "summary": "Arda havalandırma borusundan 3. kata ulaşır. Koridorun 1200 donmuş öğrenciyle dolu olduğunu ve hepsinin üzerinde Arda yazan kilitli bir kapıya baktığını görür.",
-      "title": "1200 Öğrenci Heykel Gibi Dondu! | Okulda Kimse Yok Part 20",
-      "youtube_id": "CXR4m_JGygM"
-    },
-    {
-      "n": 21,
-      "summary": "Arda ve Defne 3. kattaki sınıfta donmuş öğrencileri ve tahtada 1200 çentik bulur. Son çentikte Arda'nın ismi yazmaktadır ve Rıza Amca aniden ortaya çıkıp tüyler ürpertici bir uyarı yapar.",
-      "title": "Tahtadaki 1200 Çentik ve İsrim! | Okulda Kimse Yok Part 21",
-      "youtube_id": "rMTOj9ITx40"
-    },
-    {
-      "n": 22,
-      "summary": "Arda ve Defne, 1200 öğrencinin tamamının 3. katta donmuş olduğunu ve kapının ancak hepsi uyandığında açılacağını anlar. Rıza Amca belirip Arda'yı uyarır, bir öğrenci kıpırdar ve gelecekteki Arda'dan 'Sakın dokunma' mesajı gelir.",
-      "title": "Donmuş Öğrenciler Uyanıyor! | Okulda Kimse Yok Part 22",
-      "youtube_id": "tdSl_PTNhXM"
-    },
-    {
-      "n": 23,
-      "summary": "Arda hoparlörden kendi sesinden son talimatı alır: 1200 öğrenciyi aynı anda uyandırmak için gerçek saatte zili çalmalıdır. Rıza Amca zamanın azaldığı uyarısını yapar ve tam Arda hamle yapacakken donmuş öğrencilerden biri uyanır.",
-      "title": "Okul Zili Gerçek Saatte Çalacak! | Okulda Kimse Yok Part 23",
-      "youtube_id": "h-DroTobV1E"
-    },
-    {
-      "n": 24,
-      "summary": "Arda ve Defne, Rıza Amca'nın 2009'dan beri durmayan cep saatini çalarak okulun gerçek saatinin 14:45 olduğunu anlar. Ancak saatin arkasına Arda'nın 15 yıl önceki imzası kazınmıştır.",
-      "title": "2009'dan Beri Durmayan Cep Saati! | Okulda Kimse Yok Part 24",
-      "youtube_id": "ouBrJvRLvr8"
-    },
-    {
-      "n": 25,
-      "summary": "Rıza Amca saati yakalar ve 2009 yılında kaybolan torununu geri getirebilmek için okulun zillerini 03:17 döngüsüne kendisinin ayarladığını itiraf eder. Ancak tam gerçeği anlatırken Defne korkuyla bağırır ve Rıza Amca torununun Arda'nın hemen arkasında belirdiğini fısıldar.",
-      "title": "Rıza Amca 03:17 İtirafını Yaptı! | Okulda Kimse Yok Part 25",
-      "youtube_id": "-IretF7dtmk"
-    },
-    {
-      "n": 26,
-      "summary": "Rıza Amca'nın düşürdüğü eski fotoğraftan 2009'da kaybolan torununun Defne olduğu ortaya çıkar. Ancak kavuşma anında hoparlördeki gelecekteki Arda seslenerek Defne'nin gerçek torun olmadığını söyler.",
-      "title": "Defne'nin Şok Sırrı Ortaya Çıktı! | Okulda Kimse Yok Part 26",
-      "youtube_id": "69t-DyXk5HA"
-    },
-    {
-      "n": 27,
-      "summary": "Rıza Amca yardım etmeyi kabul eder ve zili gerçek saate kurarlar. Ancak zilin çalması için birinin okulda kalması gerekmektedir ve Rıza Amca kendini feda etmeye hazırdır.",
-      "title": "Zil Çalınca Biri Kalacak | Okulda Kimse Yok Part 27",
-      "youtube_id": "QHxTdStOC-o"
-    },
-    {
-      "n": 28,
-      "summary": "Rıza Amca geride kalarak zili çalmayı kabul eder ve Arda ile Defne'ye çay ikram eder. Ancak son anda Arda'yı, gelecekteki halinin Defne'yi kurtarmak istemediği konusunda uyarır ve Defne'nin gölgesi tuhaf bir şekilde hareket etmeye başlar.",
-      "title": "Son Çaylar İkram Edildi! | Okulda Kimse Yok Part 28",
-      "youtube_id": "PU2Mf1sSPPs"
-    },
-    {
-      "n": 29,
-      "summary": "Zil gerçek saat olan 14:45'te çalar ve 1200 öğrenci uyanarak kapıya koşar. Arda ve Defne dışarı çıkarken Rıza Amca geride kalıp el sallar, ancak cebdeki saat tekrar 03:17'ye geriler.",
-      "title": "1200 Öğrenci Aynı Anda Uyandı! | Okulda Kimse Yok Part 29",
-      "youtube_id": "WhtBQb-1lf0"
-    },
-    {
-      "n": 30,
-      "summary": "18 Aralık sabahı zaman döngüsü kırılır ve 1200 öğrenci uyanır. Defne nakil öğrenci olarak sınıfa katılır ve Arda'ya geçmişi hatırlatan gizemli soruyu sorar.",
-      "title": "Döngü Kırıldı, Defne Sınıfa Geldi! | Okulda Kimse Yok Part 30 FİNAL",
-      "youtube_id": "d3UGIcAAX_A"
+      "summary": "Kerem koridorun sonunda gizemli 9-C kapısını fark eder. Yoklamada yakın arkadaşı Emre'nin adı okunmaz ve sınıftakiler Emre'yi tamamen unutur.",
+      "title": "Okulda Olmayan Sınıf: 9-C! | Kayıp Sınıf 9-C Part 1",
+      "youtube_id": "EV4PK_kcPig"
     }
   ],
-  "last_publish_at": "2026-12-28T21:00:00+03:00",
-  "playlist_id": "PLWO6My00u74I"
+  "last_publish_at": "2026-12-29T17:00:00+03:00",
+  "playlist_id": "PLQKTtYIpGd_c"
 }
