@@ -10,7 +10,7 @@ series:
   # true: seri bitince next_season'daki hazır sezon kendiliğinden başlar (yeni hareketli çizim formatıyla).
   # false: seri bitince sistem durur.
   auto_new_series: true
-  next_season: "seasons/okulda_kimse_yok.json"   # seri bitince bu hazır sezon başlar; final partı onu duyurur
+  next_season: "seasons/kayip_sinif_9c.json"   # seri bitince bu hazır sezon başlar; final partı onu duyurur
 
 models:
   # Sırayla denenir: biri yoğunsa / kapalıysa bir sonrakine geçer
