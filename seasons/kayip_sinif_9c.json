@@ -1,0 +1,53 @@
+{
+  "series_title": "Kayıp Sınıf 9-C",
+  "logline": "Kerem'in okulunda 9-A'dan 9-B'ye kadar sınıf var; ama bir sabah koridorun sonunda kimsenin hatırlamadığı bir kapı belirir: 9-C. Her gün bir öğrenci oraya 'nakledilir' ve ertesi gün herkes onun hiç var olmadığını sanır. Kerem'den başka hatırlayan yoktur, ve listedeki bir sonraki isim onunkidir.",
+  "art": "v3",
+  "part_seconds": 42,
+  "scenes_per_part": 7,
+  "total_parts": 30,
+  "characters": [
+    {"name": "Kerem", "role": "Kaybolan öğrencileri hatırlayan tek kişi, hikâyeyi anlatan 15 yaşındaki 9-B öğrencisi", "skin": "light", "hair_style": "spiky", "hair_color": "brown", "top_color": "red", "accessory": "none", "iris": "#5a3a22"},
+    {"name": "Selin", "role": "Kerem'in sıra arkadaşı; şüpheci, hızlı düşünen, not defterine her şeyi yazan kız", "skin": "medium", "hair_style": "curly", "hair_color": "black", "top_color": "purple", "accessory": "none", "iris": "#2f5f8a"},
+    {"name": "Vedat Hoca", "role": "Okulun en eski tarih öğretmeni; 9-C'yi hatırlıyor gibi davranan ama gerçeği saklayan adam", "skin": "tan", "hair_style": "bowl", "hair_color": "gray", "top_color": "white", "accessory": "glasses", "iris": "#4a3a2a"}
+  ],
+  "rules": [
+    "9-C'nin kapısı sadece Kerem'e görünür; başkaları orada boş duvar görür.",
+    "Her sabah yoklama listesinden bir isim silinir; o öğrenci 9-C'ye 'nakledilmiştir' ve herkes onu unutur.",
+    "Kaybolan öğrenciden geriye her seferinde tek bir eşya kalır (kalem, rozet, defter) ve bu eşyalar ipucu verir.",
+    "9-C'nin içinde saat hep 08:40'ta, yani ilk dersin başlangıcında durur.",
+    "Unutulan biri, ancak ismi yüksek sesle ve tam olarak söylenirse hatırlanabilir.",
+    "Aile dostu: kan/şiddet yok; gerilim, gizem ve dostluk var."
+  ],
+  "arc": [
+    "Kerem sabah koridorda kimsenin görmediği yeni bir kapı fark eder: 9-C. Yoklamada en yakın arkadaşı Emre'nin adı okunmaz; sınıf 'Emre kim?' der. Emre'nin sırasında sadece kırık bir kalem kalmıştır.",
+    "Kerem kırık kalemle 9-C kapısına gider; kapı kilitlidir ama camdan içeride, saat 08:40'ta durmuş boş bir sınıf görünür. Tahtada Emre'nin el yazısı: 'Sıradaki sensin.'",
+    "Kerem sıra arkadaşı Selin'e anlatır; Selin inanmaz ama defterine bakar: dünkü sayfada Emre'nin adı vardır, kendisi hiç yazdığını hatırlamaz.",
+    "Selin ve Kerem okul arşivine (kütüphane) gider; eski yıllıklarda her yıl bir sınıf fotoğrafı eksiktir. Eksik fotoğrafların hepsinin altında '9-C' yazar.",
+    "Ertesi sabah yoklamada bir isim daha yok: kantinci Rıfat Abi'nin oğlu Can. Kantinde kasanın yanında Can'ın okul rozeti kalmıştır. Rozetin arkasında bir tarih: 1994.",
+    "Kerem rozeti tarih öğretmeni Vedat Hoca'ya gösterir; Hoca rengi atar, 'Bunu nerede buldun?' der ve rozeti cebine koyup gider.",
+    "Kerem ve Selin, Vedat Hoca'yı takip eder; Hoca merdivenlerde boş duvara bakıp fısıldar: 'Daha değil, daha erken.' Duvar Kerem'e kapı gibi görünür.",
+    "Selin bir deney önerir: Emre'nin tam adını yüksek sesle söylemek. Kerem bağırır: 'Emre Yalçın!' Koridordaki ışıklar titrer, bir an sınıftakiler 'Emre... sahi Emre nerede?' der, sonra yine unuturlar.",
+    "Kerem'in telefonuna 08:40'ta bilinmeyen numaradan mesaj gelir: 'Adımı söyledin. Bir dahakine daha uzun söyle.' Gönderen: Emre.",
+    "TERS KÖŞE: Kerem yoklama listesinin aslını müdür odasında bulur; listenin en altında silinmeyi bekleyen isim kurşun kalemle yazılmış: SELİN. Ve yazı Kerem'in kendi el yazısıdır.",
+    "Kerem kendi yazısını hatırlamaz; Selin ondan şüphelenmeye başlar. İkisi arasındaki güven sarsılır, Selin defterine 'Kerem'e güvenme' yazar.",
+    "Kerem Vedat Hoca'yla yüzleşir; Hoca 1994'te kendisinin de 9-C'ye nakledilmiş bir öğrenci olduğunu, geri dönen TEK kişi olduğunu itiraf eder.",
+    "Vedat Hoca kuralı açıklar: 9-C'den biri çıkarsa, yerine biri girmek zorundadır. Kendisi çıktığında yerine kimin girdiğini hiç öğrenememiştir.",
+    "Selin gece okulda kalır ve 9-C kapısını görmeye başlar; artık o da listededir. Kapının altından ışık sızar ve içeriden tebeşir sesi gelir.",
+    "Kerem ve Selin 9-C kapısını anahtar deliğinden izler: içeride kaybolan bütün öğrenciler sıralarda oturur, gözleri tahtada, saat 08:40. Emre başını çevirip deliğe bakar.",
+    "Emre kâğıda yazıp kapının altından iter: 'Burada ders bitmiyor. Öğretmen siz gelince başlayacak.' Kâğıdın arkasında bir isim: Vedat.",
+    "Kerem anlar: tahtadaki öğretmen masası boştur ve masanın üstünde 1994 tarihli bir isimlik durur: 'Öğretmen: Vedat Bey'. 9-C, Vedat Hoca'yı bekliyordur.",
+    "Vedat Hoca kaçmaya karar verir ve okuldan ayrılmak ister, ama çıkış kapısı ona da artık boş duvar görünür. Okul onu bırakmaz.",
+    "Selin defterindeki listeleri birleştirir: kaybolan her öğrencinin ismi, bir önceki günün tahtasında yazan bir kelimeyle aynı harfle başlamaktadır. Yarın tahtada 'K' yazıyor.",
+    "BÜYÜK TERS KÖŞE: Kerem kendi eski fotoğraflarına bakar; 9. sınıf fotoğrafında yanında bir çocuk vardır, yüzü silik. Annesi 'Senin ikiz kardeşin yoktu ki' der. Fotoğrafın arkasında: 'Kerem ve Kaan, 9-C.'",
+    "Kerem'in hatırlamadığı ikiz kardeşi Kaan yıllar önce 9-C'ye alınmıştır; Kerem'in herkesi hatırlayabilmesinin sebebi, Kaan'ın içeriden ona 'hatırlatması'dır.",
+    "Kaan'ın sesi okul hoparlöründen gelir: 'Kapı yarın 08:40'ta bir kez tam açılacak. Herkesi çıkarabiliriz ama biri içeride kalmalı.'",
+    "Selin, Kerem ve Vedat Hoca plan yapar: kaybolan herkesin tam adını aynı anda söylemek. Selin bütün isimleri bulmak için arşive, Kerem eşyaları toplamaya gider.",
+    "Eşyaların biri eksiktir: Kaan'ın eşyası. Kerem onu kendi çantasının gizli gözünde bulur: kırık kalemin diğer yarısı. Emre'nin kalemi aslında Kaan'ındır.",
+    "Gece okul sıfırlanırken Selin'in adı listeden silinmeye başlar; harfleri tek tek kaybolur. Kerem onun adını bütün gece yüksek sesle tekrarlar.",
+    "Sabah 08:39. Kapı aralanır, içeriden tebeşir sesi kesilir. Vedat Hoca kravatını düzeltir ve 'Bu sefer ben gireceğim' der.",
+    "Kerem kırık kalemin iki yarısını birleştirir; kapı tamamen açılır. Herkes aynı anda bütün isimleri söyler; sınıftakiler ayağa kalkar.",
+    "Öğrenciler tek tek koridora çıkar, dışarıdakiler onları hatırlamaya başlar. Ama Kaan kapının eşiğinde durur: dışarı çıkmak için birinin içeri girmesi gerekir.",
+    "Vedat Hoca 30 yıl önce kaçtığı dersi vermek için içeri girer; tahtaya son kez yazar: 'Ders bitti.' Saat 08:40'tan 08:41'e geçer ve 9-C'nin kapısı duvara dönüşür.",
+    "FİNAL: Ertesi gün yoklamada herkes vardır, Kaan da Kerem'in yanındadır. Ama Kerem koridorun sonunda yeni bir kapı fark eder: 9-D. Ve kapının camında kendi yüzü ona el sallamaktadır."
+  ]
+}
